@@ -30,6 +30,35 @@ jobs:
       - name: Tests are the gate
         run: npm test
 
+      - name: Install the 1Password CLI
+        uses: 1password/install-cli-action@v1
+
+      # Ben, 12/12/2026: this app's secrets come from the 1Password BUSINESS account "BJRJ",
+      # vault "GitHub Actions". A limit of 50000 means Business; 1000 means the personal account.
+      # Shows limits, titles and field labels only. Never a value.
+      - name: Check the 1Password account and records
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          limits=$(op service-account ratelimit)
+          echo "$limits"
+          if echo "$limits" | grep -qw 50000; then
+            echo "Account check: 50000, the Business account."
+          else
+            echo "::error::The repo secret OP_SERVICE_ACCOUNT_TOKEN is not from the 1Password Business account (no 50000 limit). Replace it with the Business token."
+            exit 1
+          fi
+          missing=0
+          for title in "Public Share - Cloudflare deploy" "Cloudflare account"; do
+            if labels=$(op item get "$title" --vault "GitHub Actions" --format json 2>/dev/null | jq -c '[.fields[] | select(.label != null and .label != "") | .label]'); then
+              echo "Found: $title, fields $labels"
+            else
+              echo "::error::Missing in the Business vault GitHub Actions: $title"
+              missing=1
+            fi
+          done
+          [ "$missing" = 0 ]
+
       - name: Load secrets from 1Password
         uses: 1password/load-secrets-action@v2
         with:

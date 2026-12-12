@@ -9,9 +9,12 @@ depend on a specific computer being on.
 - **Deploy only by pushing to `main`.** `.github/workflows/deploy.yml` runs the
   tests and deploys. Never deploy from a laptop; never hand Ben commands to run.
 - **Database changes:** none. The app has no database.
-- **Secrets live in 1Password** (vault `GitHub Actions`, record `Public Share - Cloudflare deploy`,
+- **Secrets live in the 1Password Business account "BJRJ"** (team-bjrj.1password.com; Ben, 12/12/2026:
+  never the personal 1Password account, and never move items back to it). Vault `GitHub Actions`, record `Public Share - Cloudflare deploy`,
   plus the shared `Cloudflare account`) and reach the workflow through the 1Password service account
-  (`1password/load-secrets-action@v2`; the repo holds only `OP_SERVICE_ACCOUNT_TOKEN`).
+  (`1password/load-secrets-action@v2`; the repo holds only `OP_SERVICE_ACCOUNT_TOKEN`). The deploy first
+  checks the account (`op service-account ratelimit`: 50000 is Business, 1000 is personal and stops the
+  deploy) and that each record exists, showing titles and field labels only.
   See platform STANDARD.md → Secrets. Never print, log, commit or paste a secret in chat.
 - **Files the app reads or writes:** only what is in `public/` in this repo.
 - **Windows or the office network:** not needed.
