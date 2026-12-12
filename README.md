@@ -4,8 +4,8 @@ A simple place to put things for **temporary public distribution**: anyone with 
 them, with no sign-in. **Never put anything here that should not be seen by anyone.** This repo is
 public too, so everything in it can be read on GitHub as well as on the site.
 
-- Site: https://public-unsecure.bjrjtx.workers.dev
-- An item's link: `https://public-unsecure.bjrjtx.workers.dev/<item-name>/`
+- Site: https://share.rfmxops.com
+- An item's link: `https://share.rfmxops.com/<item-name>/`
 
 ## Put something up
 

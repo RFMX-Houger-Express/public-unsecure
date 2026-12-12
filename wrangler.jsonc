@@ -6,6 +6,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  // Company address (Ben, 12/12/2026). The deploy makes it. No Access app in front of it, on purpose.
+  "routes": [{ "pattern": "share.rfmxops.com", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
