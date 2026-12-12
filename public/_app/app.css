@@ -1,0 +1,6 @@
+/* App-specific layout only; every value comes from tokens.css. */
+body { margin: 0; background: var(--color-shell); color: var(--color-text-primary); font-family: var(--font-family); font-size: var(--font-size-base); line-height: 1.5; }
+.share-main { max-width: 640px; margin: 0 auto; padding: var(--space-6) var(--space-4); }
+.share-main p { margin: var(--space-3) 0 0; }
+.share-muted { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+@media (max-width: 768px) { .hero-logo { height: 36px; } }
