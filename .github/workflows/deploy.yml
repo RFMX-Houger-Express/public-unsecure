@@ -1,0 +1,62 @@
+# From RFMX-Houger-Express/platform templates/deploy-cloudflare-worker.yml.
+# Runs only on a push to main or by hand, never on a pull request, so a fork of this
+# public repo can never reach the secrets.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Tests are the gate
+        run: npm test
+
+      - name: Load secrets from 1Password
+        uses: 1password/load-secrets-action@v2
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: op://GitHub Actions/Public Share - Cloudflare deploy/credential
+          CLOUDFLARE_ACCOUNT_ID: op://GitHub Actions/Cloudflare account/account id
+
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ env.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Check it is live, public and on this version
+        run: |
+          want=$(node -p "require('./package.json').version")
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS https://public-unsecure.bjrjtx.workers.dev/api/health | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).version" || true)
+            [ "$got" = "$want" ] && echo "Live: version $got" && exit 0
+            sleep 10
+          done
+          echo "Health check failed: wanted $want, got '$got'"; exit 1
+
+      - name: Record what is live
+        run: npx wrangler deployments list | tail -20
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}

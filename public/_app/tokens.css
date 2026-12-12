@@ -1,0 +1,343 @@
+/* ============================================================================
+   RFMX / Houger Express — application design tokens  ·  v1.0 · 11/14/2026
+   Source of truth: RFMX-Houger-Express/platform  style/tokens.css
+   Rules for using them:  style/STYLE-GUIDE.md
+
+   Built from what three live apps actually ship:
+     Dispatch App (transportation-load-app, dashboard/src/styles/tokens.css)
+     Transportation Dashboard (Transportation_Dashboard.html, :root)
+     Sales Manager (public/app.css, :root)
+   Where they disagreed, the canonical value is chosen in STYLE-GUIDE.md §12.
+
+   HOW TO USE
+   - Copy this file into the app unchanged (or import it first, before any
+     other CSS). Components read var(--*) only. A literal hex, px font size,
+     radius or shadow in a component is a bug.
+   - Themes: System is the DEFAULT and stamps nothing on <html>.
+     An explicit choice stamps data-theme="light" or data-theme="dark".
+     Never stamp data-theme="system".
+   - Never declare a colour only inside a dark block: every token has its
+     light value on bare :root first.
+   - Section "Legacy aliases" at the bottom lets an existing app adopt this
+     file without renaming every rule on day one. New code uses the
+     canonical --color-* / --font-* / --space-* / --radius-* names.
+   ========================================================================= */
+
+:root {
+  /* --- Brand ----------------------------------------------------------- */
+  --color-primary:        #2020D0;   /* buttons, links, focus, key figures   */
+  --color-primary-dark:   #1515A8;   /* hover, gradient dark stop            */
+  --color-primary-light:  #4040E0;   /* gradient light stop                  */
+  --color-primary-wash:   rgba(32, 32, 208, 0.08);  /* selected / pressed fill, active chip */
+  --color-focus-ring:     rgba(32, 32, 208, 0.12);  /* 3px halo on focus    */
+  --gradient-hero: linear-gradient(160deg, #4040E0 0%, #2020D0 45%, #1515A8 100%);
+
+  /* Brand blue used as a SURFACE (not ink). Separate tokens because they must
+     NOT lift with --color-primary in dark mode. */
+  --color-tabs-bg:          #2020D0;
+  --color-btn-primary-bg:   #2020D0;
+  --color-btn-primary-bg-hover: #1515A8;
+  --color-btn-primary-ink:  #FFFFFF;
+
+  /* --- Surfaces -------------------------------------------------------- */
+  --color-shell:          #F2F3F7;   /* page background; table header cells  */
+  --color-card:           #FFFFFF;   /* cards, modals, inputs, table body    */
+  --color-card-hover:     #F8F9FC;   /* row hover, tappable card hover       */
+  --color-chip:           #F2F3F7;   /* segmented-control track, empty cells */
+  --color-sidebar:        #E9EBFA;   /* filter sidebar (tinted, not dark)    */
+  --color-sidebar-border: #D6DAF5;
+  --color-input-bg:       #FFFFFF;
+  --color-scrim:          rgba(17, 17, 17, 0.45);   /* behind modals         */
+
+  /* --- Borders --------------------------------------------------------- */
+  --color-border:         #E5E7EB;
+  --color-border-row:     #F2F3F7;   /* dense-table row rule, lighter        */
+  --color-border-focus:   #2020D0;
+  --color-card-border:    transparent;   /* cards are shadow-only in light   */
+
+  /* --- Text ------------------------------------------------------------ */
+  --color-text-primary:   #111111;
+  --color-text-secondary: #6B7280;   /* 4.8:1 on white — the floor for anything a person reads to do the job */
+  --color-text-tertiary:  #9CA3AF;   /* 2.5:1 — DECORATIVE ONLY: placeholders, ambient counts */
+  --color-text-inverse:   #FFFFFF;   /* on the gradient and on solid badges  */
+  --color-link:           #2020D0;
+
+  /* --- Status: SOLID badge / pill / dot fills -------------------------- */
+  /* Colour = data state, never preference. Gold is status-only.            */
+  --color-status-success:  #16A34A;  /* delivered, paid, complete, on time   */
+  --color-status-info:     #2563EB;  /* active, in transit, in progress      */
+  --color-status-warning:  #F5A623;  /* delayed, at risk, overdue, review    */
+  --color-status-error:    #DC2626;  /* cancelled, failed, voided, exception */
+  --color-status-neutral:  #6B7280;  /* pending, unknown, draft, inactive    */
+  --color-status-hold:     #7C3AED;  /* on hold (Dispatch)                   */
+  /* Text that sits ON a solid status fill. White fails on gold (2.0:1) and
+     on #16A34A at badge size (3.3:1), so those two have their own ink.     */
+  --color-on-success:      #FFFFFF;  /* use with --color-badge-success-bg    */
+  --color-on-info:         #FFFFFF;
+  --color-on-warning:      #1A1408;  /* 9.0:1 on gold                       */
+  --color-on-error:        #FFFFFF;
+  --color-on-neutral:      #FFFFFF;
+  --color-badge-success-bg: #15803D; /* 5.0:1 with white — solid success badges */
+
+  /* Status as TEXT, outline or stripe (lifts in dark; same as fill in light) */
+  --color-status-success-ink: #15803D;
+  --color-status-info-ink:    #2563EB;
+  --color-status-warning-ink: #B45309;  /* gold is unreadable as text on white */
+  --color-status-error-ink:   #DC2626;
+  --color-status-neutral-ink: #6B7280;
+  --color-status-hold-ink:    #7C3AED;
+
+  /* Alert / note banners: tinted wash + dark ink */
+  --color-alert-info-bg:     rgba(37, 99, 235, 0.08);
+  --color-alert-success-bg:  rgba(22, 163, 74, 0.10);
+  --color-alert-warning-bg:  rgba(245, 166, 35, 0.12);
+  --color-alert-error-bg:    rgba(220, 38, 38, 0.08);
+  --color-alert-info-ink:    #1E3A5F;
+  --color-alert-success-ink: #14532D;
+  --color-alert-warning-ink: #6B4A12;
+  --color-alert-error-ink:   #7A1610;
+  --color-error-ring:        rgba(220, 38, 38, 0.10);
+
+  /* Toast */
+  --color-toast-bg:  #111111;
+  --color-toast-ink: #FFFFFF;
+
+  /* --- Chart series (Transportation Dashboard) ------------------------- */
+  --color-chart-revenue: #343FFC;
+  --color-chart-cost:    #E81F06;
+  --color-chart-margin:  #20A630;
+  --color-chart-4:       #7C3AED;
+  --color-chart-5:       #0F766E;
+  --color-chart-neutral: #9CA3AF;   /* context series (e.g. requests vs sent) */
+
+  /* --- Elevation ------------------------------------------------------- */
+  --shadow-card:       0 1px 4px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-modal:      0 20px 60px rgba(0, 0, 0, 0.30);
+  --shadow-thumb:      0 1px 3px rgba(0, 0, 0, 0.25);
+
+  /* --- Type ------------------------------------------------------------ */
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:   ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-size-3xl:  40px;  /* single hero KPI number                         */
+  --font-size-2xl:  32px;  /* one headline per screen (rare)                 */
+  --font-size-xl:   24px;  /* page title in the hero                         */
+  --font-size-lg:   20px;  /* card / panel title; dense KPI value            */
+  --font-size-md:   17px;  /* emphasised value, modal title                  */
+  --font-size-base: 15px;  /* body in forms & single-screen apps             */
+  --font-size-sm:   13px;  /* body in dense boards; table cells; buttons     */
+  --font-size-xs:   11px;  /* CAPS labels, table headers, badges, meta       */
+
+  --font-weight-normal:   400;
+  --font-weight-medium:   500;
+  --font-weight-semibold: 600;  /* buttons, tabs, nav                        */
+  --font-weight-bold:     700;  /* labels, headers, badges, values           */
+  --font-weight-heavy:    800;  /* page title and hero KPI only              */
+
+  --line-height-tight: 1.1;
+  --line-height-dense: 1.45;
+  --line-height-body:  1.5;
+  --tracking-caps:     0.06em;  /* always with xs / 700 / uppercase          */
+  --tracking-title:   -0.3px;   /* hero title                                */
+
+  /* --- Spacing (4px grid) ---------------------------------------------- */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Table cell padding, two densities (see guide §7) */
+  --cell-pad-y: 11px;  --cell-pad-x: 14px;          /* comfortable          */
+  --cell-pad-y-dense: 6px;  --cell-pad-x-dense: 10px; /* dense boards       */
+
+  /* --- Radius ---------------------------------------------------------- */
+  --radius-xs:   3px;      /* tiny inline tags inside a tile ONLY          */
+  --radius-sm:   6px;      /* small cells, scorecard comparison boxes      */
+  --radius-md:   10px;     /* inputs, selects, alerts, icon buttons        */
+  --radius-lg:   16px;     /* cards, table wrappers, sidebar, confirm box  */
+  --radius-xl:   20px;     /* modals                                       */
+  --radius-pill: 9999px;   /* every button, badge, chip, tab               */
+
+  /* --- Motion ---------------------------------------------------------- */
+  --transition-fast:   150ms ease;                      /* hover, press, row bg */
+  --transition-normal: 250ms ease;                      /* tab fade, card lift  */
+  --transition-slow:   400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-standard:     cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* --- Layout ---------------------------------------------------------- */
+  --hero-logo-h:      48px;   /* 36px under 768px                          */
+  --sidebar-w:        272px;
+  --content-max:      1180px; /* forms / single-screen apps                */
+  --content-max-wide: 1800px; /* dashboards with a sidebar                 */
+  --env-band-h:       28px;   /* STAGING band, never on production         */
+
+  color-scheme: light;
+}
+
+/* ---------- DARK: System viewer on a dark OS (not forced light) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary:       #7C82FF;
+    --color-primary-dark:  #9CA1FF;
+    --color-primary-light: #9CA1FF;
+    --color-primary-wash:  rgba(124, 130, 255, 0.16);
+    --color-focus-ring:    rgba(124, 130, 255, 0.40);
+    --gradient-hero: linear-gradient(160deg, #2A2AB8 0%, #1A1A9E 45%, #12127A 100%);
+    --color-tabs-bg:         #242850;
+    --color-btn-primary-bg:  #7C82FF;
+    --color-btn-primary-bg-hover: #9CA1FF;
+    --color-btn-primary-ink: #12131A;
+    --color-shell:          #12131A;
+    --color-card:           #1B1D28;
+    --color-card-hover:     #222532;
+    --color-chip:           #222532;
+    --color-sidebar:        #1E2140;
+    --color-sidebar-border: #2E3360;
+    --color-input-bg:       #161824;
+    --color-scrim:          rgba(0, 0, 0, 0.70);
+    --color-border:         #2E3242;
+    --color-border-row:     #262938;
+    --color-border-focus:   #7C82FF;
+    --color-card-border:    #2E3242;
+    --color-text-primary:   #F2F3F7;
+    --color-text-secondary: #A2A8BD;
+    --color-text-tertiary:  #767C93;
+    --color-link:           #9CA1FF;
+    --color-status-success-ink: #4ADE80;
+    --color-status-info-ink:    #7FA8F5;
+    --color-status-warning-ink: #F5B94A;
+    --color-status-error-ink:   #F87171;
+    --color-status-neutral-ink: #A2A8BD;
+    --color-status-hold-ink:    #C084FC;
+    --color-alert-info-bg:     rgba(37, 99, 235, 0.16);
+    --color-alert-success-bg:  rgba(22, 163, 74, 0.16);
+    --color-alert-warning-bg:  rgba(245, 166, 35, 0.14);
+    --color-alert-error-bg:    rgba(220, 38, 38, 0.16);
+    --color-alert-info-ink:    #7FA8F5;
+    --color-alert-success-ink: #4ADE80;
+    --color-alert-warning-ink: #F5B94A;
+    --color-alert-error-ink:   #F87171;
+    --color-error-ring:        rgba(248, 113, 113, 0.25);
+    --color-toast-bg:  #2E3242;
+    --color-toast-ink: #F2F3F7;
+    --color-chart-revenue: #8B93FF;
+    --color-chart-cost:    #FF7B6B;
+    --color-chart-margin:  #4ADE80;
+    --color-chart-4:       #C084FC;
+    --color-chart-5:       #2DD4BF;
+    --color-chart-neutral: #767C93;
+    --shadow-card:       0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.55), 0 10px 28px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- DARK: explicit choice. Must repeat the block above exactly. --- */
+:root[data-theme="dark"] {
+  --color-primary:       #7C82FF;
+  --color-primary-dark:  #9CA1FF;
+  --color-primary-light: #9CA1FF;
+  --color-primary-wash:  rgba(124, 130, 255, 0.16);
+  --color-focus-ring:    rgba(124, 130, 255, 0.40);
+  --gradient-hero: linear-gradient(160deg, #2A2AB8 0%, #1A1A9E 45%, #12127A 100%);
+  --color-tabs-bg:         #242850;
+  --color-btn-primary-bg:  #7C82FF;
+  --color-btn-primary-bg-hover: #9CA1FF;
+  --color-btn-primary-ink: #12131A;
+  --color-shell:          #12131A;
+  --color-card:           #1B1D28;
+  --color-card-hover:     #222532;
+  --color-chip:           #222532;
+  --color-sidebar:        #1E2140;
+  --color-sidebar-border: #2E3360;
+  --color-input-bg:       #161824;
+  --color-scrim:          rgba(0, 0, 0, 0.70);
+  --color-border:         #2E3242;
+  --color-border-row:     #262938;
+  --color-border-focus:   #7C82FF;
+  --color-card-border:    #2E3242;
+  --color-text-primary:   #F2F3F7;
+  --color-text-secondary: #A2A8BD;
+  --color-text-tertiary:  #767C93;
+  --color-link:           #9CA1FF;
+  --color-status-success-ink: #4ADE80;
+  --color-status-info-ink:    #7FA8F5;
+  --color-status-warning-ink: #F5B94A;
+  --color-status-error-ink:   #F87171;
+  --color-status-neutral-ink: #A2A8BD;
+  --color-status-hold-ink:    #C084FC;
+  --color-alert-info-bg:     rgba(37, 99, 235, 0.16);
+  --color-alert-success-bg:  rgba(22, 163, 74, 0.16);
+  --color-alert-warning-bg:  rgba(245, 166, 35, 0.14);
+  --color-alert-error-bg:    rgba(220, 38, 38, 0.16);
+  --color-alert-info-ink:    #7FA8F5;
+  --color-alert-success-ink: #4ADE80;
+  --color-alert-warning-ink: #F5B94A;
+  --color-alert-error-ink:   #F87171;
+  --color-error-ring:        rgba(248, 113, 113, 0.25);
+  --color-toast-bg:  #2E3242;
+  --color-toast-ink: #F2F3F7;
+  --color-chart-revenue: #8B93FF;
+  --color-chart-cost:    #FF7B6B;
+  --color-chart-margin:  #4ADE80;
+  --color-chart-4:       #C084FC;
+  --color-chart-5:       #2DD4BF;
+  --color-chart-neutral: #767C93;
+  --shadow-card:       0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.55), 0 10px 28px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* ---------- Global base ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+[hidden] { display: none !important; }
+.tabular, .num { font-variant-numeric: tabular-nums; }
+@keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn   { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes slideInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes spin      { to { transform: rotate(360deg); } }
+
+/* ---------- Legacy aliases ----------------------------------------------
+   So an existing app can drop this file in before renaming its rules.
+   Remove an alias once nothing in that app reads it.                       */
+:root {
+  /* Dispatch App (transportation-load-app dashboard) */
+  --brand-primary: var(--color-primary);
+  --brand-primary-hover: var(--color-primary-dark);
+  --brand-primary-light: var(--color-primary-light);
+  --brand-primary-row: var(--color-primary-wash);
+  --brand-primary-tint: var(--color-primary-wash);
+  --brand-focus-ring: var(--color-focus-ring);
+  --brand-gradient: var(--gradient-hero);
+  --surface-page: var(--color-shell);
+  --surface-card: var(--color-card);
+  --surface-row-hover: var(--color-card-hover);
+  --border-default: var(--color-border);
+  --border-row: var(--color-border-row);
+  --text-on-brand: var(--color-text-inverse);
+  --status-pending: var(--color-status-neutral);
+  --status-active: var(--color-status-info);
+  --status-delivered: var(--color-status-success);
+  --status-cancelled: var(--color-status-error);
+  --accent-warning: var(--color-status-warning);
+  --accent-unread: var(--color-status-info);
+  --accent-danger: var(--color-status-error);
+  --font-sans: var(--font-family);
+  /* Transportation Dashboard short names */
+  --bg: var(--color-shell); --panel: var(--color-card); --ink: var(--color-text-primary);
+  --muted: var(--color-text-secondary); --silver: var(--color-text-tertiary);
+  --line: var(--color-border); --chip: var(--color-chip); --link: var(--color-link);
+  --p: var(--color-primary); --pd: var(--color-primary-dark); --pl: var(--color-primary-light);
+  --p-wash: var(--color-primary-wash); --focus: var(--color-focus-ring); --hero: var(--gradient-hero);
+  --hover: var(--color-card-hover); --side: var(--color-sidebar); --side-line: var(--color-sidebar-border);
+  --shadow: var(--shadow-card); --shadow-h: var(--shadow-card-hover);
+  --s-ok: var(--color-status-success); --s-warn: var(--color-status-warning); --s-warn-ink: var(--color-on-warning);
+  --s-err: var(--color-status-error); --s-info: var(--color-status-info); --s-neu: var(--color-status-neutral);
+  --good: var(--color-status-success-ink); --bad: var(--color-status-error-ink); --warn: var(--color-status-warning-ink);
+  --sans: var(--font-family); --mono: var(--font-mono);
+}
