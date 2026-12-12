@@ -20,7 +20,7 @@ depend on a specific computer being on.
   no access controls or authentication"). Never add an Access app, a policy or any sign-in to this
   app without Ben asking for it. A test fails if sign-in settings appear in `wrangler.jsonc`.
 - **What only Ben can do** (account settings, secrets, approvals) is on this
-  app's Setup Checklist: SETUP_CHECKLIST_LINK. Add new items there, not in chat (the
+  app's Setup Checklist: https://claude.ai/artifact/NiNss7tTZ44yuwsBGuWhnV. Add new items there, not in chat (the
   `ben-to-do-items` skill; items are rows in the artifact's database).
 - **After any change to hosting, data flow, dependencies or users,** update this
   app's row in `RFMX-Houger-Express/platform/REGISTRY.md` in the same session.
