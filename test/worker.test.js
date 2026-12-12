@@ -56,3 +56,8 @@ test("the app stays public: no sign-in settings in the config", () => {
   const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
   assert.doesNotMatch(cfg, /ACCESS_AUD|ACCESS_TEAM_DOMAIN|POLICY_AUD/);
 });
+
+test("the company address is share.rfmxops.com", () => {
+  const cfg = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8");
+  assert.match(cfg, /"pattern": "share\.rfmxops\.com", "custom_domain": true/);
+});

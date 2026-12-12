@@ -48,7 +48,9 @@ something like that here, stop and ask Ben.
 
 - Cloudflare Worker `public-unsecure` on the personal Cloudflare account "Ben Levine" (per Ben's
   11/16/2026 rule; exception, moves with the company-platform migration).
-  Address: https://public-unsecure.bjrjtx.workers.dev (workers.dev only; no company address yet).
+  Address: **https://share.rfmxops.com** (company address, Ben's pick 12/12/2026; a Worker custom domain
+  on zone `rfmxops.com`, made by the deploy). https://public-unsecure.bjrjtx.workers.dev stays on too.
+  Give people the share.rfmxops.com link.
 - `src/worker.js` serves `public/` as it is and adds three headers to every answer: `x-app-version`,
   `x-robots-tag: noindex`, `cache-control: no-cache`. `/api/health` is open. Only GET and HEAD.
 - Each shared item is a folder `public/<item-name>/` with an `index.html`. The link is
@@ -77,9 +79,9 @@ something like that here, stop and ask Ben.
 | Look | Company tokens and components on the two pages the app has; System light / dark only, no theme button |
 | App icon | Not made yet (needs Ben's pick of a concept) |
 | Sign-in | Public on purpose, Ben's yes 12/12/2026 |
-| Owners | Ben only; no second owner named |
+| Owners | Ben only (his choice 12/12/2026; nobody else can take an item down if he is away) |
 | Email | None sent |
-| Web address | workers.dev only. A company address is needed before the link is sent widely or printed |
+| Web address | https://share.rfmxops.com (Ben, 12/12/2026) |
 | Costs | $0 extra (inside the account's Workers Paid plan) |
 | Backups | Not needed: everything is in this repo |
 | Downtime alert | `/api/health` is open; not yet added to the Uptime checker |

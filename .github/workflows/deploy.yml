@@ -48,12 +48,15 @@ jobs:
       - name: Check it is live, public and on this version
         run: |
           want=$(node -p "require('./package.json').version")
-          for i in 1 2 3 4 5 6; do
-            got=$(curl -fsS https://public-unsecure.bjrjtx.workers.dev/api/health | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).version" || true)
-            [ "$got" = "$want" ] && echo "Live: version $got" && exit 0
-            sleep 10
+          for host in share.rfmxops.com public-unsecure.bjrjtx.workers.dev; do
+            ok=""
+            for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              got=$(curl -fsS "https://$host/api/health" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).version" || true)
+              if [ "$got" = "$want" ]; then echo "Live at $host: version $got"; ok=1; break; fi
+              sleep 10
+            done
+            [ -n "$ok" ] || { echo "Health check failed at $host: wanted $want, got '$got'"; exit 1; }
           done
-          echo "Health check failed: wanted $want, got '$got'"; exit 1
 
       - name: Record what is live
         run: npx wrangler deployments list | tail -20
