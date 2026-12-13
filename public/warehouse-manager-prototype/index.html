@@ -268,6 +268,35 @@ input.txt{font:inherit;border:1px solid #C4C9D4;border-radius:10px;padding:7px 1
 select.sel{font:inherit;border:1px solid #C4C9D4;border-radius:10px;padding:6px 8px;background:#fff}
 @media (max-width:1100px){.bA .cols{grid-template-columns:repeat(4,minmax(0,1fr))}.bB,.split,.bC,.bA{grid-template-columns:1fr}.att,.stages,.kan{grid-template-columns:repeat(3,minmax(0,1fr))}.cal{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles4{grid-template-columns:repeat(2,minmax(0,1fr))}.lay3{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* 12/13: Free at, behind, pushed jobs, dock hours, suggestions */
+.tl .hrs,.tl .wrow,.tl .doors{grid-template-columns:146px minmax(0,1fr) 132px}
+.tl .hrs>.caps:last-child{padding:10px 12px;border-left:1px solid var(--border)}
+.tl .wname .chip{margin-top:3px}
+.tl .hgrid{position:relative}
+.tl .appt{position:absolute;top:0;height:4px;background:var(--brand);opacity:.55;border-radius:0 0 4px 4px}
+.tl .shut{position:absolute;top:0;bottom:0;right:0;border-left:2px dashed var(--err);background:repeating-linear-gradient(135deg,rgba(220,38,38,.11) 0 6px,rgba(220,38,38,.03) 6px 12px);pointer-events:none;z-index:1}
+.legend .shutkey{border:1px dashed var(--err);background:repeating-linear-gradient(135deg,rgba(220,38,38,.2) 0 4px,rgba(220,38,38,.04) 4px 8px)}
+.tl .free{padding:8px 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.tl .wrow>.free{border-left:1px solid var(--border)}
+.tl .free b{font-size:15px}
+.tl .free .sub{font-size:12px}
+.tl .free .lt{font-size:11px;font-weight:700;color:#8A4B06}
+.lanes .tl{overflow:visible}.lanes .free{padding:0;align-items:flex-end}
+.job.slid{box-shadow:inset 4px 0 0 var(--warn)}
+.job .push{font-size:10px;font-weight:800;background:var(--warn);color:#1A1408;border-radius:999px;padding:0 5px;line-height:14px}
+.job.late{box-shadow:inset -4px 0 0 var(--err)}
+.job.clash{border:2px solid var(--err)}
+.tl .wrow.tall{min-height:114px}
+.tl .wrow.tall .lane .job.clash{top:62px;height:44px}
+.tl .lane .job{z-index:2}
+.un div.job{cursor:pointer}
+.sugl{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:8px;background:#E9EEFF;color:var(--text);font-size:12px;white-space:normal;line-height:1.35}
+.sugl.bad{background:var(--errBg)}
+.rec{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#F5A623;color:#1A1408;font-size:10px;font-weight:800;letter-spacing:0;vertical-align:1px;line-height:1;cursor:help;text-transform:none}
+.bC.stack{grid-template-columns:1fr}
+.lanes .lrow{grid-template-columns:150px minmax(0,1fr) 132px}.lanes .lrow .chip{white-space:normal;margin-top:3px}
+@media (max-width:700px){.lanes .lrow{grid-template-columns:1fr}.lanes .lhead{display:none}.lanes .free{align-items:flex-start;flex-direction:row;gap:8px;flex-wrap:wrap}.lanes .tl{text-align:left!important}#pbar .pgrp{flex-wrap:wrap}}
 </style>
 </head>
 <body data-look="2">
@@ -298,20 +327,20 @@ function seed() {
     J[id] = { id, x, dir, cust, day, start, dur, door, workers: workers ? workers.split(',') : [], status, units, fixed: false, tent: false, ...more };
   };
   // ---- today, on the floor ----
-  job('XQ-00741-IN', 'Front Range Foods', 0, 480, 90, 4, 'Rosa,Nina', 'working', '22 pallets, one 40HC', { fixed: true });
+  job('XQ-00741-IN', 'Front Range Foods', 0, 480, 120, 4, 'Rosa,Nina', 'working', '22 pallets, one 40HC', { fixed: true });
   job('XM-01012-OUT', 'Bright Lighting', 0, 600, 60, 2, 'Rosa', 'assigned', '14 pallets');
   job('XQ-00736-IN', 'High Country Stone', 0, 750, 75, 4, 'Rosa,Tess', 'assigned', '9 crates', { fixed: true });
   job('XQ-00698-OUT', 'High Country Stone', 0, 615, 45, 6, 'Nina,Maria', 'assigned', '11 crates');
   job('XM-01015-IN', 'Mesa Solar', 0, 780, 90, 1, 'Nina', 'assigned', '6 bundles');
   job('XQ-00722-IN', 'Acme Fixtures', 0, 390, 70, 5, 'Luis,Maria', 'done', '16 pallets');
   job('XQ-00745-IN', 'Summit Cabinets', 0, 480, 90, 5, 'Luis,Tess', 'long', '12 pallets');
-  job('XM-01009-OUT', 'Acme Fixtures', 0, 660, 45, 3, 'Luis', 'assigned', '6 pallets');
+  job('XM-01009-OUT', 'Acme Fixtures', 0, 585, 45, 3, 'Luis', 'assigned', '6 pallets');
   job('XM-01008-OUT', 'Acme Fixtures', 0, 465, 30, 5, 'Maria', 'done', '4 pallets');
   job('XQ-00750-IN', 'Bright Lighting', 0, 540, 60, 2, 'Maria', 'working', '8 pallets');
   job('XM-01003-OUT', 'Plains Pipe Supply', 0, 420, 60, 3, 'Omar', 'done', '5 bundles');
-  job('XQ-00739-OUT', 'Front Range Foods', 0, 510, 45, 6, 'Omar', 'paused', '10 pallets');
+  job('XQ-00739-OUT', 'Front Range Foods', 0, 555, 45, 6, 'Omar', 'paused', '10 pallets');
   job('XQ-00752-IN', 'Rocky Mountain Tile', 0, 690, 120, 1, 'Omar', 'assigned', 'one 40HC', { fixed: true });
-  job('XM-01011-IN', 'Plains Pipe Supply', 0, 630, 60, 3, 'Jon', 'assigned', '7 bundles');
+  job('XM-01011-IN', 'Plains Pipe Supply', 0, 630, 60, 3, 'Luis', 'assigned', '7 bundles');
   job('XQ-00755-OUT', 'Summit Cabinets', 0, 810, 60, 2, 'Jon', 'assigned', '9 pallets');
   job('XQ-00701-OUT', 'High Country Stone', 0, 420, 90, 6, 'Dev', 'done', '12 crates');
   job('XQ-00748-IN', 'Mesa Solar', 0, 555, 90, 1, 'Dev', 'working', '10 crates');
@@ -432,8 +461,9 @@ const OPEN_DAYS = DAYS.filter(d => !d.closed).map(d => d.d);
 
 // ---- state ----
 let D = seed();
-const S = { look: 2, board: 'B', tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, flash: null, extra: {} };
-try { const k = JSON.parse(localStorage.getItem('wm-proto') || '{}'); if ([1, 2, 3].includes(k.look)) S.look = k.look; if ('ABC'.includes(k.board || '?')) S.board = k.board; } catch { /* no storage: start with the defaults */ }
+const S = { look: 2, board: 'B', view: 'auto', sort: 'name', tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, flash: null, extra: {} };
+// The dock's hours (suggestion 7). In the real app an admin sets these.
+const DOCK = { open: 450, last: 870, close: 900, notice: 24 };
 const remember = () => { try { localStorage.setItem('wm-proto', JSON.stringify({ look: S.look, board: S.board })); } catch { /* fine */ } };
 
 // ---- what the data means ----
@@ -452,11 +482,56 @@ const dayJobs = d => jobs().filter(j => j.day === d).sort((a, b) => a.start - b.
 const workerJobs = (w, d) => dayJobs(d).filter(j => j.workers.includes(w));
 const unassigned = d => dayJobs(d).filter(j => !j.workers.length && j.status !== 'done');
 const endOf = j => j.start + (j.status === 'long' ? Math.max(j.dur, NOW + 30 - j.start) : ['working', 'paused'].includes(j.status) ? Math.max(j.dur, NOW + 15 - j.start) : j.dur);
-function firstGap(w, day, len, from) {
-  let t = from;
-  for (const j of workerJobs(w, day).filter(j => j.status !== 'done')) { if (t + len <= j.start) break; if (endOf(j) > t) t = endOf(j); }
-  return t;
+// Where every job of a day really stands: a job that runs long pushes the jobs behind it, for everyone on them.
+// A job with a fixed appointment never moves: it shows a clash instead.
+function plan(d) {
+  const P = {}, cur = {};
+  for (const j of dayJobs(d)) {
+    if (j.status === 'done') { P[j.id] = { s: j.start, e: j.start + j.dur, slip: 0, over: 0 }; continue; }
+    const running = ['working', 'long', 'paused'].includes(j.status), busy = Math.max(0, ...j.workers.map(w => cur[w] || 0));
+    let st = j.start, clash = false;
+    if (!running && j.workers.length) { if (j.fixed) clash = busy > j.start; else st = Math.max(j.start, busy, d === 0 ? NOW : 0); }
+    const e = running ? endOf(j) : st + j.dur;
+    P[j.id] = { s: st, e, slip: st - j.start, over: running ? Math.max(0, e - (j.start + j.dur)) : 0, clash, late: e > DOCK.close };
+    for (const w of j.workers) cur[w] = Math.max(cur[w] || 0, e);
+  }
+  return P;
 }
+const dayFrom = d => (d === 0 ? NOW : 420);
+function workerState(w, d, P) {
+  const from = dayFrom(d), left = workerJobs(w, d).filter(j => j.status !== 'done');
+  const free = left.length ? Math.max(...left.map(j => P[j.id].e)) : null, was = left.length ? Math.max(...left.map(j => j.start + j.dur)) : 0;
+  const next = gapFor(w, d, 30, from, P), was2 = gapFor(w, d, 30, from, Object.fromEntries(left.map(j => [j.id, { s: j.start, e: j.start + j.dur }]))).t;
+  const busy = left.reduce((n, j) => n + Math.max(0, Math.min(DOCK.close, P[j.id].e) - Math.max(from, P[j.id].s)), 0);
+  return { w, n: workerJobs(w, d).length, free, next: next.t, until: next.until, idle: next.t === from, later: Math.max(0, next.t - was2), behind: Math.max(0, ...left.map(j => Math.max(P[j.id].slip, P[j.id].over))),
+    pushed: left.filter(j => P[j.id].slip > 0).length, clash: left.some(j => P[j.id].clash), open: Math.max(0, DOCK.close - from - busy), freeSort: next.t };
+}
+const crew = (d, P) => { const all = WORKERS.map(w => workerState(w, d, P)); return S.sort === 'free' ? all.sort((a, b) => a.freeSort - b.freeSort || b.open - a.open) : all; };
+// The first time a person has room for a job of this length, from a given time.
+function gapFor(w, d, len, from, P, extra = []) {
+  const iv = [...workerJobs(w, d).filter(j => j.status !== 'done').map(j => [P[j.id].s, P[j.id].e]), ...extra].sort((a, b) => a[0] - b[0]);
+  let t = from, until = null;
+  for (const [a, b] of iv) { if (t + len <= a) { until = a; break; } if (b > t) t = b; }
+  return { t, until };
+}
+const firstGap = (w, day, len, from) => gapFor(w, day, len, from, plan(day)).t;
+// Who should take each unassigned job, and why (suggestion 6). One suggestion takes the earlier ones into account.
+function suggestions(d, P) {
+  const out = {}, extra = {}, from = dayFrom(d), st = Object.fromEntries(WORKERS.map(w => [w, workerState(w, d, P)]));
+  for (const j of unassigned(d)) {
+    if (P[j.id].late) continue;
+    const at = j.driver ? from : Math.max(from, j.start);
+    const c = WORKERS.map(w => ({ w, ...gapFor(w, d, j.dur, at, P, extra[w] || []) })).filter(c => !j.fixed || c.t === j.start)
+      .sort((a, b) => a.t - b.t || st[b.w].open - st[a.w].open)[0];
+    if (!c) { out[j.id] = { none: `Nobody is free at ${t12(j.start, 1)}, its fixed time.` }; continue; }
+    const till = c.until ? ` until ${t12(c.until, 1)}` : ' for the rest of the day';
+    const why = j.fixed ? `Free at ${t12(j.start, 1)}, its fixed time${c.until ? till : ''}.` : c.t <= from ? `Free now${till}.` : c.t > at ? `Comes free first, at ${t12(c.t, 1)}.` : `Free at ${t12(c.t, 1)}${till}.`;
+    out[j.id] = { w: c.w, why: `${why} ${dur(st[c.w].open)} open today.` };
+    (extra[c.w] = extra[c.w] || []).push([c.t, c.t + j.dur]);
+  }
+  return out;
+}
+const rec = n => `<span class="rec" title="Suggestion ${n} of 8. See What to try.">${n}</span>`;
 const STATUS = { done: 'Done', working: 'Working', long: 'Running long', paused: 'Paused' };
 const jobCls = j => [j.status === 'assigned' ? '' : j.status, !j.workers.length && j.status === 'open' ? (j.driver ? 'driver' : '') : '', j.fixed ? 'fixed' : '', S.flash === j.id ? 'flash' : ''].join(' ');
 const when = j => (j.status in STATUS ? STATUS[j.status] : (j.fixed ? 'at ' : 'about ') + t12(j.start));
@@ -465,21 +540,23 @@ const dirIc = j => ic(j.dir === 'in' ? 'inb' : 'out', 13);
 const dragJob = j => (!j.workers.length && j.status === 'open' ? `draggable="true" data-drag="job:${j.id}"` : '');
 
 // ---- the Work board, three ways ----
-function jobCard(j, n) {
-  return `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" ${dragJob(j)} title="${esc(j.id)} · ${esc(j.cust)}">
+function jobCard(j, n, p) {
+  const slid = p && p.slip > 0 && !(j.status in STATUS);
+  return `<button type="button" class="job ${jobCls(j)} ${slid ? 'slid' : ''} ${p?.clash ? 'clash' : ''} ${p?.late ? 'late' : ''}" data-a="job:${j.id}" ${dragJob(j)} title="${esc(j.id)} · ${esc(j.cust)}">
     <span class="l1">${n ? `<span class="num">${n}</span>` : ''}${dirIc(j)}<span class="id" data-short="${j.id.slice(3)}">${j.id}</span>${j.fixed ? ic('lock', 12) : ''}</span>
     <span class="l2" style="display:block">${esc(j.cust)}</span>
-    <span class="l3" style="display:block">D${j.door} · ${when(j)} · ${dur(j.status === 'long' ? endOf(j) - j.start : j.dur)}</span></button>`;
+    <span class="l3" style="display:block">D${j.door} · ${slid ? `now about ${t12(p.s)}` : when(j)} · ${dur(j.status === 'long' ? endOf(j) - j.start : j.dur)}</span></button>`;
 }
 function unPanel(d) {
-  const list = unassigned(d), drv = list.find(j => j.driver);
-  const sug = drv ? (() => { const w = WORKERS.map(w => [w, firstGap(w, d, drv.dur, NOW)]).sort((a, b) => a[1] - b[1])[0]; const nx = workerJobs(w[0], d).find(j => j.start >= NOW); return { w: w[0], why: w[1] <= NOW ? `${w[0]} is free now${nx ? ` until ${t12(nx.start, 1)}` : ''}${nx && nx.door === drv.door ? `, and Door ${drv.door} is where the next job is` : ''}.` : `${w[0]} comes free first, at ${t12(w[1], 1)}.` }; })() : null;
-  return `<div class="un"><div class="row"><span class="caps grow">Unassigned ${d === 0 ? 'today' : esc(dayShort(d))}</span><span class="chip" style="background:#5B6472;color:#fff">${list.length}</span></div>
-    ${list.map(j => `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" ${dragJob(j)}>
+  const list = unassigned(d), P = plan(d), sug = suggestions(d, P);
+  return `<div class="un"><div class="row"><span class="caps grow">Unassigned ${d === 0 ? 'today' : esc(dayShort(d))} ${rec(6)}</span><span class="chip" style="background:#5B6472;color:#fff">${list.length}</span></div>
+    ${list.map(j => { const g = sug[j.id], p = P[j.id]; return `<div role="button" tabindex="0" class="job ${jobCls(j)}" data-a="job:${j.id}" ${dragJob(j)}>
       <span class="l1">${dirIc(j)}<span class="id grow">${j.id}</span>${j.driver ? `<span class="chip serr">${ic('truck', 12)}Driver is here</span>` : `<span class="chip">${j.fixed ? ic('lock', 12) : ''}${(j.fixed ? 'At ' : 'About ') + t12(j.start)}</span>`}</span>
-      <span class="l2" style="display:block;color:var(--sub)">${esc(j.cust)} · ${j.dir === 'in' ? 'Receive' : 'Load'} ${esc(j.units)} · Door ${j.door} · ${dur(j.dur)}</span></button>`).join('') || '<div class="empty">Everything for this day has someone on it.</div>'}
-    ${sug ? `<div class="sug"><b>Suggested:</b> ${drv.id} to ${sug.w}. ${esc(sug.why)}<div style="margin-top:8px"><button type="button" class="btn primary sm" data-a="assign:${drv.id}:${sug.w}">${ic('check', 13)}Assign to ${sug.w}</button></div></div>` : ''}
-    <div class="sub" style="font-size:12px">Drag a job onto a worker, or click it to choose who.</div></div>`;
+      <span class="l2" style="display:block;color:var(--sub)">${esc(j.cust)} · ${j.dir === 'in' ? 'Receive' : 'Load'} ${esc(j.units)} · Door ${j.door} · ${dur(j.dur)}</span>
+      ${p.late ? `<span class="sugl bad"><span class="grow"><b>Would end ${t12(p.e, 1)}.</b> Loading must be done by ${t12(DOCK.close, 1)}. ${rec(7)}</span><button type="button" class="btn sm" data-a="pick:${j.id}">Pick another time</button></span>`
+        : g?.none ? `<span class="sugl bad"><span class="grow">${esc(g.none)}</span></span>`
+        : g ? `<span class="sugl"><span class="grow"><b>Suggested: ${g.w}.</b> ${esc(g.why)}</span><button type="button" class="btn primary sm" data-a="assign:${j.id}:${g.w}">${ic('check', 13)}Assign</button></span>` : ''}</div>`; }).join('') || '<div class="empty">Everything for this day has someone on it.</div>'}
+    <div class="sub" style="font-size:12px">Press Assign to take a suggestion, drag a job onto a worker, or click it to choose who.</div></div>`;
 }
 const planned = (w, d) => workerJobs(w, d).reduce((n, j) => n + j.dur, 0);
 function boardA(d) {
@@ -487,35 +564,46 @@ function boardA(d) {
     return `<div class="wcol" data-drop="worker:${w}"><div class="wh"><b>${w}</b><span class="sub" style="font-size:12px">${p ? dur(p) : 'free'}</span></div><div class="cap"><i style="width:${Math.min(100, p / 4.8)}%"></i></div>${js.map(j => jobCard(j)).join('')}</div>`; }).join('')}</div></div>`;
 }
 const T0 = 360, TW = 660;                  // the timeline runs 6 AM to 5 PM
+const xPct = t => (t - T0) / TW * 100;
+const behindChip = st => (st.clash ? chip('Fixed times overlap', 'err', 'alert') : st.behind > 0 ? chip(`${dur(st.behind)} behind${st.pushed ? ` · ${st.pushed} job${st.pushed === 1 ? '' : 's'} pushed` : ''}`, 'warn', 'alert') : '');
+const freeWord = (st, d) => (!st.free ? (d === 0 ? 'now' : 'all day') : st.idle ? (d === 0 ? 'now' : t12(st.next, 1)) : t12(st.next, 1));
+const freeCell = (st, d) => `<div class="free"><span class="sub">${st.free && !st.idle ? 'Free at' : 'Free'}</span><b>${freeWord(st, d)}</b>${st.free ? `<span class="sub">${st.until ? `until ${t12(st.until, 1)}` : 'rest of the day'}</span>` : ''}${st.later ? `<span class="lt">${dur(st.later)} later than planned</span>` : ''}<span class="sub">${st.open ? `${dur(st.open)} open in all` : 'No room left'}</span></div>`;
 function boardB(d) {
-  const hrs = Array.from({ length: 11 }, (_, i) => t12(T0 + i * 60));
-  const bar = j => { const len = endOf(j) - j.start; return `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" style="left:${(j.start - T0) / TW * 100}%;width:calc(${len / TW * 100}% - 3px)" title="${esc(j.id)} · ${esc(j.cust)} · ${t12(j.start, 1)} · ${dur(len)}">
-    <span class="l1">${dirIc(j)}<span class="id" data-short="${j.x.slice(-5)}">${j.x}</span></span><span class="l2" style="display:block">D${j.door} · ${esc(j.cust)}</span></button>`; };
-  const now = d === 0 ? (NOW - T0) / TW * 100 : null;
-  const doors = hrs.map((_, i) => new Set(dayJobs(d).filter(j => j.start < T0 + (i + 1) * 60 && endOf(j) > T0 + i * 60).map(j => j.door)).size);
+  const P = plan(d), list = crew(d, P), hrs = Array.from({ length: 11 }, (_, i) => t12(T0 + i * 60));
+  const bar = j => { const p = P[j.id], len = p.e - p.s;
+    const tip = `${j.id} · ${j.cust} · ${t12(p.s, 1)} · ${dur(len)}${p.slip > 0 ? ` · pushed ${dur(p.slip)} later by the job before it` : ''}${p.clash ? ' · overlaps the job before it: a fixed appointment does not move' : ''}${p.late ? ` · ends after loading closes at ${t12(DOCK.close, 1)}` : ''}`;
+    return `<button type="button" class="job ${jobCls(j)} ${p.slip > 0 ? 'slid' : ''} ${p.clash ? 'clash' : ''} ${p.late ? 'late' : ''}" data-a="job:${j.id}" style="left:${xPct(p.s)}%;width:calc(${len / TW * 100}% - 3px)" title="${esc(tip)}">
+    <span class="l1">${dirIc(j)}<span class="id" data-short="${j.x.slice(-5)}">${j.x}</span></span><span class="l2" style="display:block">${p.slip > 0 ? `<span class="push">+${dur(p.slip)}</span> ` : ''}D${j.door} · ${esc(j.cust)}</span></button>`; };
+  const now = d === 0 ? xPct(NOW) : null;
+  const doors = hrs.map((_, i) => new Set(dayJobs(d).filter(j => P[j.id].s < T0 + (i + 1) * 60 && P[j.id].e > T0 + i * 60).map(j => j.door)).size);
   return `<div class="bB"><div class="card tl">
-    <div class="hrs"><div class="caps">Worker</div><div class="hgrid">${hrs.map(h => `<span>${h}</span>`).join('')}</div></div>
-    ${WORKERS.map(w => { const js = workerJobs(w, d); return `<div class="wrow"><div class="wname"><b>${w}</b><span class="sub">${js.length ? `${js.length} job${js.length === 1 ? '' : 's'} · ${dur(planned(w, d))}` : 'Nothing yet'}</span></div>
-      <div class="lane" data-drop="worker:${w}">${js.map(bar).join('')}${now != null ? `<i class="now" style="left:${now}%"></i>${w === WORKERS[0] ? `<span class="nowtag" style="left:${now}%">${t12(NOW, 1).replace(' AM', '')}</span>` : ''}` : ''}</div></div>`; }).join('')}
-    <div class="doors"><div class="wname"><b>Doors in use</b><span class="sub">6 doors</span></div><div class="dbar">${doors.map(n => `<i class="${n >= 5 ? 'hi' : ''}" style="height:${Math.max(4, n / 6 * 100)}%" title="${n} of 6 doors"></i>`).join('')}</div></div>
+    <div class="hrs"><div class="caps">Worker</div><div class="hgrid">${hrs.map(h => `<span>${h}</span>`).join('')}<i class="appt" style="left:${xPct(DOCK.open)}%;width:${(DOCK.last - DOCK.open) / TW * 100}%" title="Appointments: ${t12(DOCK.open, 1)} to ${t12(DOCK.last, 1)}"></i><i class="shut" style="left:${xPct(DOCK.close)}%"></i></div><div class="caps">Free at ${rec(2)}</div></div>
+    ${list.map((st, n) => { const js = workerJobs(st.w, d); return `<div class="wrow ${st.clash ? 'tall' : ''}"><div class="wname"><b>${st.w}</b><span class="sub">${js.length ? `${js.length} job${js.length === 1 ? '' : 's'} · ${dur(planned(st.w, d))}` : 'Nothing yet'}</span>${behindChip(st)}</div>
+      <div class="lane" data-drop="worker:${st.w}"><i class="shut" style="left:${xPct(DOCK.close)}%"></i>${js.map(bar).join('')}${now != null ? `<i class="now" style="left:${now}%"></i>${n === 0 ? `<span class="nowtag" style="left:${now}%">${t12(NOW, 1).replace(' AM', '')}</span>` : ''}` : ''}</div>${freeCell(st, d)}</div>`; }).join('')}
+    <div class="doors"><div class="wname"><b>Doors in use</b><span class="sub">6 doors</span></div><div class="dbar">${doors.map(n => `<i class="${n >= 5 ? 'hi' : ''}" style="height:${Math.max(4, n / 6 * 100)}%" title="${n} of 6 doors"></i>`).join('')}</div><div></div></div>
     <div class="legend"><span><i style="background:#F1F8F3;border-color:#CFE8D6"></i>Done</span><span><i style="background:var(--info);border-color:var(--info)"></i>Working</span><span><i style="background:var(--warn);border-color:#E0951A"></i>Running long</span><span><i style="background:#F0E9FE;border-color:#CDB9F7"></i>Paused</span><span><i></i>Assigned</span><span><i style="border:2px solid var(--brand)"></i>Fixed appointment time</span><span class="row" style="gap:4px">${ic('inb', 13)}Inbound</span><span class="row" style="gap:4px">${ic('out', 13)}Outbound</span></div>
+    <div class="legend" style="padding-top:0"><span><i style="box-shadow:inset 4px 0 0 var(--warn)"></i>Pushed later by the job before it ${rec(4)}</span><span><i style="border:2px solid var(--err)"></i>Overlaps a fixed appointment ${rec(4)}</span><span><i style="background:var(--brand);opacity:.55;height:4px;vertical-align:3px"></i>Appointments, ${t12(DOCK.open, 1)} to ${t12(DOCK.last, 1)} ${rec(7)}</span><span><i class="shutkey"></i>After ${t12(DOCK.close, 1)}: loading must be done ${rec(7)}</span></div>
   </div>${unPanel(d)}</div>`;
 }
 function boardC(d) {
-  return `<div class="bC">${unPanel(d)}<div class="card lanes"><div class="lrow lhead"><span class="caps">Worker</span><span class="caps">Jobs, in the order to do them</span><span class="caps" style="text-align:right">Comes free</span></div>
-    ${WORKERS.map(w => { const js = workerJobs(w, d), left = js.filter(j => j.status !== 'done'), free = left.length ? Math.max(...left.map(endOf)) : null;
-      return `<div class="lrow" data-drop="worker:${w}"><div><b style="font-size:14px">${w}</b><div class="sub" style="font-size:12px">${js.length ? dur(planned(w, d)) + ' planned' : 'Nothing yet'}</div></div>
-      <div class="tiles">${js.map((j, i) => jobCard(j, i + 1)).join(`<span class="sep">${ic('right', 14)}</span>`) || '<span class="sub">Drop a job here</span>'}</div>
-      <div style="text-align:right"><span class="sub" style="font-size:12px">${free ? 'Free about' : 'Free'}</span><b style="display:block;font-size:14px">${free ? t12(free, 1) : d === 0 ? 'now' : 'all day'}</b></div></div>`; }).join('')}</div></div>`;
+  const P = plan(d), list = crew(d, P), wide = window.innerWidth >= 900;
+  return `<div ${wide ? 'style="max-width:860px;margin:0 auto"' : ''}><div class="bC stack">${unPanel(d)}<div class="card lanes"><div class="lrow lhead"><span class="caps">Worker</span><span class="caps">Jobs, in the order to do them</span><span class="caps" style="text-align:right">Free at ${rec(2)}</span></div>
+    ${list.map(st => { const js = workerJobs(st.w, d);
+      return `<div class="lrow" data-drop="worker:${st.w}"><div><b style="font-size:14px">${st.w}</b><div class="sub" style="font-size:12px">${js.length ? dur(planned(st.w, d)) + ' planned' : 'Nothing yet'}</div>${behindChip(st)}</div>
+      <div class="tiles">${js.map((j, i) => jobCard(j, i + 1, P[j.id])).join(`<span class="sep">${ic('right', 14)}</span>`) || '<span class="sub">Drop a job here</span>'}</div>
+      <div class="tl" style="text-align:right">${freeCell(st, d)}</div></div>`; }).join('')}</div></div></div>`;
 }
-const BOARD_NOTE = { A: 'Board A, columns. One narrow column per worker, the whole team across the screen. A card is three short lines.', B: 'Board B, timeline. One row per worker across the working day. A bar is as long as the job should take, so gaps, overlaps, late jobs and fixed appointment times show without reading anything.', C: 'Board C, lanes. One row per worker with the jobs as numbered tiles in the order to do them. No clock to read: the order, and when each person comes free.' };
+const narrow = () => S.view === 'phone' || (S.view === 'auto' && window.innerWidth < 900);
 function vBoard() {
-  const d = S.day, js = dayJobs(d), i = OPEN_DAYS.indexOf(d), on = WORKERS.filter(w => workerJobs(w, d).length).length;
+  const d = S.day, js = dayJobs(d), i = OPEN_DAYS.indexOf(d), on = WORKERS.filter(w => workerJobs(w, d).length).length, P = plan(d);
   const long = js.filter(j => j.status === 'long').length, drv = js.filter(j => j.driver && !j.workers.length).length;
+  const all = WORKERS.map(w => workerState(w, d, P)), behind = all.filter(st => st.behind > 0 || st.clash).length, first = [...all].sort((a, b) => a.freeSort - b.freeSort || b.open - a.open)[0];
+  const late = js.filter(j => j.status !== 'done' && P[j.id].late).length;
   return `<div class="btool"><button type="button" class="navb" data-a="boardDay:${OPEN_DAYS[i - 1]}" ${i <= 0 ? 'disabled' : ''} aria-label="The day before">${ic('left')}</button><h2>${esc(dayLabel(d))}</h2><button type="button" class="navb" data-a="boardDay:${OPEN_DAYS[i + 1]}" ${i >= OPEN_DAYS.length - 1 ? 'disabled' : ''} aria-label="The next day">${ic('right')}</button>
-    ${chip(`${on} on the floor`, 'brand', 'user')}${chip(`${dur(js.reduce((n, j) => n + j.dur * Math.max(1, j.workers.length), 0))} planned of 64h`, '', 'clock')}${long ? chip(`${long} running long`, 'warn', 'alert') : ''}${drv ? chip(`${drv} driver waiting`, 'err', 'truck') : ''}
-    <span class="grow"></span><div class="seg" role="group" aria-label="Which Work board">${['A', 'B', 'C'].map(b => `<button type="button" class="${S.board === b ? 'on' : ''}" data-a="board:${b}">${{ A: 'A Columns', B: 'B Timeline', C: 'C Lanes' }[b]}</button>`).join('')}</div></div>
-    <p class="note">${BOARD_NOTE[S.board]}</p>${S.board === 'A' ? boardA(d) : S.board === 'B' ? boardB(d) : boardC(d)}`;
+    ${chip(`${on} on the floor`, 'brand', 'user')}${chip(`${dur(js.reduce((n, j) => n + j.dur * Math.max(1, j.workers.length), 0))} planned of 64h`, '', 'clock')}${long ? chip(`${long} running long`, 'warn', 'alert') : ''}${behind ? chip(`${behind} ${behind === 1 ? 'person' : 'people'} behind`, 'warn', 'user') + rec(3) : ''}${drv ? chip(`${drv} driver waiting`, 'err', 'truck') : ''}${late ? chip(`${late} would end after ${t12(DOCK.close)}`, 'err', 'clock') : ''}${chip(`Free soonest: ${first.w}, ${freeWord(first, d)}`, 'ok', 'check')}
+    <span class="grow"></span><div class="seg" role="group" aria-label="Order of the workers"><button type="button" class="${S.sort === 'name' ? 'on' : ''}" data-a="sort:name">Usual order</button><button type="button" class="${S.sort === 'free' ? 'on' : ''}" data-a="sort:free">Free soonest first</button></div>${rec(2)}</div>
+    <p class="note">${narrow() ? `The same board on a tablet or phone ${rec(5)}: one row per worker with the jobs as numbered tiles in the order to do them. Same day, same "Free at", same markers. On a desk screen it is the timeline.`
+      : `The Work board is the timeline, with "Free at" and the open time left at the end of each row. A bar is as long as the job should take. When a job runs long, the jobs behind it slide later and "Free at" moves with them; a fixed appointment stays put and shows red if it no longer fits.`}</p>${narrow() ? boardC(d) : boardB(d)}`;
 }
 
 // ---- Calendar ----
@@ -546,16 +634,21 @@ function pickPanel(id) {
     <div class="dstrip">${days.map(d => { const f = full(d), i = dayInfo(d); return `<button type="button" class="${p.day === d ? 'on' : ''}" data-a="pickDay:${d}"><span class="sub">${i.name}</span><b>${i.md}</b><span class="fill"><i class="${f >= 75 ? 'hi' : ''}" style="height:${Math.max(6, f)}%"></i></span><span style="font-size:11px;${f >= 75 ? 'font-weight:700;color:#8A4B06' : 'color:var(--sub)'}">${f}% full</span><span style="font-size:11px;font-weight:700;color:var(--brand);min-height:15px">${d === x.askDay ? 'Asked for' : d === 0 ? 'Today' : ''}</span></button>`; }).join('')}</div>
     ${opts.map((o, i) => `<button type="button" class="opt ${p.opt === i ? 'on' : ''}" data-a="pickOpt:${i}"><b>${dayShort(p.day)}, ${t12(o.t, 1)}</b><span class="grow sub">Door ${o.door} · ${esc(o.note)}</span>${o.tag ? chip(o.tag[1], o.tag[0], o.tag[0] === 'ok' ? 'check' : 'alert') : ''}</button>`).join('')}
     <div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-a="schedule">${ic('calendar', 14)}Schedule ${dayShort(p.day)}, ${t12(o.t, 1)}</button></div>
+    <div class="flag info" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-start"><span style="margin-top:2px">${ic('clock', 14)}</span><span class="grow"><b>Dock hours.</b> Only times inside the appointment window are offered: ${t12(DOCK.open, 1)} to ${t12(DOCK.last, 1)}, ending by ${t12(DOCK.close, 1)}. A time with less than ${DOCK.notice} hours notice is marked. ${rec(7)}</span></div>
     <p class="sub" style="font-size:12px;margin-top:10px">Scheduling puts it on the Calendar and on that day's Work board, waiting for people. Its work order already exists, so the steps and instructions on it stay as they are.</p></div>`;
 }
 function pickOpts(j, day) {
   const x = D.X[j.x], base = x.askDay === day && x.askTime ? x.askTime : 480, late = x.lastFree != null && day > x.lastFree, busy = full(day) >= 75;
-  const door = n => (day * 2 + n + j.dur / 15) % 6 + 1, tag = late ? ['warn', 'After the last free day'] : busy ? ['warn', 'A busy day'] : null;
-  return [{ t: base, door: door(0), note: `about ${dur(j.dur)}, 2 people`, tag: tag || ['ok', 'Best fit'] }, { t: base + 150, door: door(1), note: 'after the morning trucks', tag }, { t: base === 420 ? 780 : 420, door: door(2), note: base === 420 ? 'after lunch' : 'first job of the day', tag }];
+  const door = n => (day * 2 + n + j.dur / 15) % 6 + 1, inHours = t => Math.max(DOCK.open, Math.min(t, DOCK.last, DOCK.close - j.dur));
+  const soon = t => day === 0 || (day === 1 && t < NOW);
+  const times = [...new Set([base, base + 150, base <= DOCK.open + 30 ? 780 : DOCK.open].map(inHours))], notes = [`about ${dur(j.dur)}, 2 people`, 'after the morning trucks', base <= DOCK.open + 30 ? 'after lunch' : 'first appointment of the day'];
+  let best = false;
+  return times.map((t, n) => { const tag = late ? ['warn', 'After the last free day'] : soon(t) ? ['warn', `Under ${DOCK.notice} hours notice`] : busy ? ['warn', 'A busy day'] : best ? null : (best = true, ['ok', 'Best fit']); return { t, door: door(n), note: notes[n], tag }; });
 }
+const bestOpt = (j, day) => Math.max(0, pickOpts(j, day).findIndex(o => o.tag?.[0] === 'ok'));
 function openPick(id) {
   const j = D.J[id], x = D.X[j.x], day = x.askDay != null && !dayInfo(x.askDay).closed ? x.askDay : OPEN_DAYS.slice(0, 5).sort((a, b) => full(a) - full(b))[0];
-  S.pick = { id, day, opt: 0, off: Math.max(0, OPEN_DAYS.indexOf(day) - 1) };
+  S.pick = { id, day, opt: bestOpt(j, day), off: Math.max(0, OPEN_DAYS.indexOf(day) - 1) };
 }
 function incomingPanel(it) {
   return `<div class="panel"><div class="row wrap"><b style="font-size:16px">${esc(it.cust)}</b><span class="sub grow">${esc(it.from)}, ${it.kind === 'quote' ? 'quote ' : it.kind === 'fwd' ? '' : 'to '}${esc(it.via)} · ${esc(it.when)}${it.att.length ? ' · ' + esc(it.att.join(', ')) : ''}</span></div>
@@ -648,7 +741,10 @@ function vDashboard() {
     <div class="card" style="padding:14px 16px"><b style="font-size:15px">Today on the floor</b><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Jobs finished</span><b>${dayJobs(0).filter(j => j.status === 'done').length}</b><span>Jobs being worked</span><b>${dayJobs(0).filter(j => ['working', 'long', 'paused'].includes(j.status)).length}</b><span>Jobs still to start</span><b>${dayJobs(0).filter(j => ['assigned', 'open'].includes(j.status)).length}</b><span>Jobs with nobody on them</span><b>${unassigned(0).length}</b><span>How full the day is</span><b>${full(0)}%</b></div>
       <button type="button" class="btn" data-a="boardDay:0">Open the Work board</button></div></div>`;
 }
-const vAdmin = () => `<div class="card empty" style="max-width:640px;margin:30px auto"><b style="font-size:16px;color:var(--text)">Admin is not part of this prototype</b><p style="margin-top:6px">People, settings and the rest keep working as they do today. They take on whichever look is chosen.</p></div>`;
+const vAdmin = () => `<div class="card" style="max-width:640px;margin:30px auto;padding:16px 18px"><div class="row"><b style="font-size:16px" class="grow">Dock hours ${rec(7)}</b><button type="button" class="btn sm" data-a="say:In the real app an admin changes these here. The Work board and Pick a day follow them.">Change</button></div>
+  <div class="kv" style="grid-template-columns:200px minmax(0,1fr)"><span>Appointments</span><b>${t12(DOCK.open, 1)} to ${t12(DOCK.last, 1)}</b><span>All loading done by</span><b>${t12(DOCK.close, 1)}</b><span>Notice for an appointment</span><b>${DOCK.notice} hours</b></div>
+  <p class="sub" style="font-size:12px">Taken from the warehouse's rules that start 12/15. The Work board shades the time after loading ends and warns about a job that would run past it. Pick a day offers times inside the appointment window only.</p></div>
+  <div class="card empty" style="max-width:640px;margin:0 auto"><b style="font-size:16px;color:var(--text)">The rest of Admin is not part of this prototype</b><p style="margin-top:6px">People, settings and the rest keep working as they do today.</p></div>`;
 
 // ---- the frame around the screens, per look ----
 const TABS = [['board', 'Work board', 'board'], ['calendar', 'Calendar', 'calendar'], ['crossdocks', 'Crossdocks', 'box'], ['closeout', 'Close-out', 'flag'], ['dashboard', 'Dashboard', 'grid'], ['admin', 'Admin', 'gear']];
@@ -664,7 +760,7 @@ function shell(body) {
 const view = () => ({ board: vBoard, calendar: vCalendar, crossdocks: vCrossdocks, closeout: vCloseout, dashboard: vDashboard, admin: vAdmin }[S.tab]());
 function pbar() {
   const seg = (name, cur, items) => `<span class="pseg" role="group">${items.map(([v, label]) => `<button type="button" class="${cur === v ? 'on' : ''}" data-a="${name}:${v}">${label}</button>`).join('')}</span>`;
-  return `<span><b>Clickable prototype</b> · made-up data, nothing is saved or sent</span><span class="pgrp">App look ${seg('look', S.look, [[1, '1 Refined'], [2, '2 Console'], [3, '3 Pipeline']])}</span><span class="pgrp">Work board ${seg('board', S.board, [['A', 'A Columns'], ['B', 'B Timeline'], ['C', 'C Lanes']])}</span><span class="grow"></span><button type="button" class="pbtn hot" data-a="tips">What to try</button><button type="button" class="pbtn" data-a="reset">Start over</button>`;
+  return `<span><b>Clickable prototype</b> · made-up data, nothing is saved or sent</span><span class="pgrp">Look 2 Console, Timeline board ${rec(1)}</span><span class="pgrp">See the Work board on ${seg('view', S.view, [['auto', 'A desk screen'], ['phone', 'A tablet or phone']])}${rec(5)}</span><span class="grow"></span><button type="button" class="pbtn hot" data-a="tips">What to try</button><button type="button" class="pbtn" data-a="reset">Start over</button>`;
 }
 
 // ---- things that open on top ----
@@ -694,14 +790,17 @@ function overlays() {
       <p class="sub" style="font-size:12px;margin:10px 0">Marked in gold: the app is not sure, or something is missing. Making it active creates ${it.newId} with its inbound and outbound work orders, with no day yet${r.requests.length ? `, and puts the ${nKeep} kept request${nKeep === 1 ? '' : 's'} on them` : ''}.</p>
       <div class="row wrap"><button type="button" class="btn primary" data-a="confirmActive">${ic('check', 14)}Confirm and make it active</button><button type="button" class="btn ghost" data-a="close">Not now</button></div></div></div></div>`;
   }
-  if (m?.type === 'tips') out += `<div class="scrim" data-a="closeScrim"><div class="modal" role="dialog" aria-label="What to try"><div class="mh"><h3>What to try</h3><button type="button" data-a="close">Close</button></div><div class="panel try">
-    <p>This is a working model of the redesign, with a made-up warehouse on Monday 12/14 at 9:40 AM. The dark bar at the top switches the <b>app look</b> and the <b>Work board</b> at any time; what you have done stays.</p><ol>
-    <li><b>A driver is waiting.</b> On the Work board, drag the red job onto a worker, or press the suggestion. Then switch between boards A, B and C to see the same day three ways. <button type="button" class="link" data-a="go:board">Go there</button></li>
-    <li><b>An email becomes a crossdock.</b> In Crossdocks, Incoming, open the Plains Pipe Supply email and make it active. Watch what the app reads, drop a request if you like, and confirm. <button type="button" class="link" data-a="go:incoming">Go there</button></li>
-    <li><b>Pick its day.</b> It now waits under Unscheduled. Pick a day and see how full each one already is. <button type="button" class="link" data-a="go:unscheduled">Go there</button></li>
-    <li><b>See it on the Calendar,</b> then drag it to another day, or click a date to open that day's Work board. <button type="button" class="link" data-a="go:calendar">Go there</button></li>
-    <li><b>Open a crossdock</b> and add something the customer asked for, before it has a day. <button type="button" class="link" data-a="openX:XM-01017">Go there</button></li>
-    <li><b>Find anything</b> (looks 2 and 3): type a customer, a number or a PO in the box at the top.</li></ol>
+  if (m?.type === 'tips') out += `<div class="scrim" data-a="closeScrim"><div class="modal wide" role="dialog" aria-label="What to try"><div class="mh"><h3>What to try</h3><button type="button" data-a="close">Close</button></div><div class="panel try">
+    <p>This version has the eight suggestions that came out of Megan's review built in. A gold number on a screen, like ${rec(2)}, marks where that suggestion is. The warehouse is made up: Monday 12/14 at 9:40 AM.</p><ol>
+    <li><b>Look 2 and the timeline are the app now.</b> The switches for the other looks and boards are gone from the dark bar. Every screen opens in the console look. <button type="button" class="link" data-a="go:board">Open the Work board</button></li>
+    <li><b>"Free at" on the timeline.</b> The last column of each row says when that person next comes free, until when, and how much open time they have left in all before loading ends. Press <b>Free soonest first</b>, top right of the board, to put the next available person on top. Jon is free now with the most room. <button type="button" class="link" data-a="go:board">Go there</button></li>
+    <li><b>Who is behind, and by how much.</b> Under Luis's name: "40m behind · 2 jobs pushed". Tess is behind too, on the same job. The count is also in the chips beside the date. <button type="button" class="link" data-a="go:board">Go there</button></li>
+    <li><b>"Free at" follows the real day.</b> Luis's Summit Cabinets job is running long, so his next two bars have slid later (gold edge, "+25m") and his "Free at" says 25m later than planned. To see a fixed appointment refuse to move: click the Mesa Solar job "At 2p" under Unassigned and assign it to Dev, who already has a 2:00 PM appointment. Both stay at 2:00, the row turns red, and the app says so. <button type="button" class="link" data-a="go:board">Go there</button></li>
+    <li><b>One board, two shapes.</b> In the dark bar, press <b>A tablet or phone</b>. The same day becomes rows of numbered tiles, with the same "Free at" and behind markers. On a real phone it does this by itself. Press <b>A desk screen</b> to come back. <button type="button" class="link" data-a="view:phone">Show the narrow board</button></li>
+    <li><b>Suggestions with a reason and one press.</b> Every job under Unassigned now names who should take it and why, with an Assign button. Start with the red one: a driver is waiting. Each suggestion counts the ones above it, so they do not all go to one person. <button type="button" class="link" data-a="go:board">Go there</button></li>
+    <li><b>The dock's hours.</b> On the timeline, the thin blue line across the top is the appointment window, 7:30 AM to 2:30 PM, and the striped area is after 3:00 PM, when loading must be done. The Rocky Mountain Tile job under Unassigned would end at 5:00 PM: it is flagged, with <b>Pick another time</b>. Pick a day offers only times inside the window and marks one with under 24 hours notice. The hours themselves sit in Admin. <button type="button" class="link" data-a="pick:XQ-00763-IN">Open Pick a day</button> · <button type="button" class="link" data-a="go:admin">Open Admin</button></li>
+    <li><b>Try it with a real day.</b> This one is not a screen. Before the look is final, take one real day's crossdocks and walk them through here with whoever assigns the work: does "Free at" match what the floor would say?</li></ol>
+    <p style="margin-top:10px"><b>Still here from before:</b> make an email active in <button type="button" class="link" data-a="go:incoming">Incoming</button>, pick its day under <button type="button" class="link" data-a="go:unscheduled">Unscheduled</button>, drag it to another day on the <button type="button" class="link" data-a="go:calendar">Calendar</button>, open <button type="button" class="link" data-a="openX:XM-01017">a crossdock</button> and add a customer request, and Find anything in the top bar.</p>
     <p class="sub" style="margin-top:8px">Start over, in the dark bar, puts everything back.</p></div></div></div>`;
   return out;
 }
@@ -711,13 +810,17 @@ function toast(html) { const t = $('#toast'); t.innerHTML = html; t.hidden = fal
 // ---- what a click does ----
 function assign(id, w) {
   const j = D.J[id]; if (!j || j.workers.includes(w) || j.status === 'done' || j.day == null) return;
-  if (!j.workers.length && !j.fixed) j.start = firstGap(w, j.day, j.dur, j.driver || j.start < NOW && j.day === 0 ? (j.day === 0 ? NOW : 420) : j.start);
+  const P = plan(j.day), from = dayFrom(j.day);
+  if (!j.workers.length && !j.fixed) j.start = gapFor(w, j.day, j.dur, j.driver ? from : Math.max(from, j.start), P).t;
+  const hit = j.fixed ? workerJobs(w, j.day).find(o => o.status !== 'done' && P[o.id].s < j.start + j.dur && P[o.id].e > j.start) : null;
   j.workers.push(w); if (j.status === 'open') j.status = 'assigned';
   if (j.driver) D.X[j.x].flags = [];
-  S.flash = id; toast(`<b>${id}</b> is on ${esc(w)}'s list for ${t12(j.start, 1)}${j.fixed ? ', its fixed time' : ''}. ${esc(w)} sees it on the phone now.`);
+  S.flash = id;
+  const warn = hit ? ` <b>It overlaps ${hit.id}</b> (${t12(P[hit.id].s, 1)} to ${t12(P[hit.id].e, 1)}). A fixed appointment does not move, so one of the two needs another person.` : j.start + j.dur > DOCK.close ? ` <b>It would end at ${t12(j.start + j.dur, 1)}</b>, after loading closes at ${t12(DOCK.close, 1)}.` : '';
+  toast(`<b>${id}</b> is on ${esc(w)}'s list for ${t12(j.start, 1)}${j.fixed ? ', its fixed time' : ''}.${warn || ` ${esc(w)} sees it on the phone now.`}`);
 }
 const A = {
-  look(n) { S.look = Number(n); remember(); }, board(b) { S.board = b; S.tab = 'board'; remember(); },
+  view(v) { S.view = v; S.tab = 'board'; S.xd = null; S.modal = null; S.drawer = null; window.scrollTo(0, 0); }, sort(k) { S.sort = k; },
   tab(k) { S.tab = k; S.xd = null; S.drawer = null; }, boardDay(d) { if (d === 'undefined') return; S.tab = 'board'; S.day = Number(d); S.xd = null; },
   sub(k) { S.tab = 'crossdocks'; S.sub = k; S.xd = null; S.sel = null; }, sel(id) { S.sel = id; },
   openX(id) { S.tab = 'crossdocks'; S.xd = id; S.drawer = null; S.modal = null; window.scrollTo(0, 0); }, back() { S.xd = null; },
@@ -725,7 +828,7 @@ const A = {
   assign(id, w) { assign(id, w); S.drawer = null; }, assignSel(id) { assign(id, $('#who').value); S.drawer = null; },
   unassign(id, w) { const j = D.J[id]; j.workers = j.workers.filter(n => n !== w); if (!j.workers.length) j.status = 'open'; toast(`<b>${id}</b> is off ${esc(w)}'s list${j.workers.length ? '' : ' and back under Unassigned'}.`); },
   pick(id) { openPick(id); S.drawer = null; if (!(S.look === 2 && S.tab === 'crossdocks' && !S.xd && S.sub === 'unscheduled')) S.modal = { type: 'pick' }; else S.sel = D.J[id].x; },
-  pickDay(d) { S.pick.day = Number(d); S.pick.opt = 0; }, pickOpt(i) { S.pick.opt = Number(i); }, pickOff(n) { S.pick.off = Math.max(0, Math.min(OPEN_DAYS.length - 5, S.pick.off + Number(n))); },
+  pickDay(d) { S.pick.day = Number(d); S.pick.opt = bestOpt(D.J[S.pick.id], S.pick.day); }, pickOpt(i) { S.pick.opt = Number(i); }, pickOff(n) { S.pick.off = Math.max(0, Math.min(OPEN_DAYS.length - 5, S.pick.off + Number(n))); },
   schedule() {
     const j = D.J[S.pick.id], x = D.X[j.x], o = pickOpts(j, S.pick.day)[S.pick.opt];
     moveDay(j, S.pick.day); j.start = o.t; j.door = o.door; j.tent = false;
@@ -753,8 +856,8 @@ const A = {
   notX(id) { const it = D.I.find(i => i.id === id); D.I = D.I.filter(i => i.id !== id); S.modal = null; S.sel = null; toast(`${esc(it.cust)} is out of Incoming. It was never read, and it can be brought back from Removed.`); },
   closeOut(id) { D.closed.push(id); toast(`<b>${id}</b> is closed out and goes to billing.`); },
   say(text) { toast(esc(text)); }, tips() { S.modal = { type: 'tips' }; },
-  go(where) { S.modal = null; S.xd = null; S.drawer = null; if (['board', 'calendar'].includes(where)) { S.tab = where; if (where === 'board') S.day = 0; } else { S.tab = 'crossdocks'; S.sub = where; S.sel = null; } window.scrollTo(0, 0); },
-  reset() { D = seed(); Object.assign(S, { tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, pick: null, extra: {} }); toast('Everything is back to Monday 12/14, 9:40 AM.'); },
+  go(where) { S.modal = null; S.xd = null; S.drawer = null; if (['board', 'calendar', 'admin'].includes(where)) { S.tab = where; if (where === 'board') { S.day = 0; S.view = 'auto'; } } else { S.tab = 'crossdocks'; S.sub = where; S.sel = null; } window.scrollTo(0, 0); },
+  reset() { D = seed(); Object.assign(S, { view: 'auto', sort: 'name', tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, pick: null, extra: {} }); toast('Everything is back to Monday 12/14, 9:40 AM.'); },
 };
 function render() {
   document.body.dataset.look = S.look;
@@ -798,7 +901,10 @@ document.addEventListener('drop', e => {
   if (kind === 'xd') A.pick(nextJob(D.X[id]).id);
   render();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && (S.modal || S.drawer) && S.modal?.type !== 'reading') { S.modal = null; S.drawer = null; render(); } });
+let wasNarrow = window.innerWidth < 900;
+window.addEventListener('resize', () => { const n = window.innerWidth < 900; if (n !== wasNarrow) { wasNarrow = n; render(); } });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('div[role="button"][data-a]')) { e.preventDefault(); e.target.click(); return; } if (e.key === 'Escape' && (S.modal || S.drawer) && S.modal?.type !== 'reading') { S.modal = null; S.drawer = null; render(); } });
 render();
 </script>
 </body>
