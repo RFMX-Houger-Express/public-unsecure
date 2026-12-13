@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warehouse Manager clickable prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:swap;src:url(./inter-latin.woff2) format('woff2')}
+:root{--brand:#2020D0;--dark:#1515A8;--wash:rgba(32,32,208,.08);--shell:#F2F3F7;--card:#fff;--hover:#F8F9FC;--border:#E5E7EB;--text:#111;--sub:#5B6472;
+--ok:#15803D;--info:#2563EB;--warn:#F5A623;--warnInk:#6B4A12;--err:#DC2626;--hold:#7C3AED;
+--okBg:rgba(22,163,74,.13);--infoBg:rgba(37,99,235,.10);--warnBg:rgba(245,166,35,.20);--errBg:rgba(220,38,38,.09);--muteBg:#EEF0F4;--holdBg:rgba(124,58,237,.11);
+--hero:linear-gradient(160deg,#4040E0 0%,#2020D0 45%,#1515A8 100%);--shadow:0 1px 4px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);--fs:13px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:var(--fs);line-height:1.45;color:var(--text);background:var(--shell);font-variant-numeric:tabular-nums}
+body[data-look="1"]{--fs:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{flex:none}
+h1,h2,h3,p{margin:0}
+.sub{color:var(--sub)}
+.caps{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
+.row{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1 1 auto;min-width:0}
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;line-height:16px;background:var(--muteBg);color:#4B5563;border:0}
+.chip.ok{background:var(--okBg);color:#14532D}.chip.info{background:var(--infoBg);color:#1D4ED8}.chip.warn{background:var(--warnBg);color:var(--warnInk)}.chip.err{background:var(--errBg);color:#991B1B}.chip.hold{background:var(--holdBg);color:#5B21B6}.chip.brand{background:var(--wash);color:var(--brand)}
+.chip.sinfo{background:var(--info);color:#fff}.chip.serr{background:var(--err);color:#fff}.chip.swarn{background:var(--warn);color:#1A1408}.chip.sok{background:var(--ok);color:#fff}
+button.chip:hover{filter:brightness(.95)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-weight:600;font-size:13px;white-space:nowrap;background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--brand);color:#fff}.btn.primary:hover{background:var(--dark)}
+.btn.ghost{border-color:transparent;color:var(--sub);background:transparent}.btn.ghost:hover{background:var(--muteBg)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn:focus-visible,.tab:focus-visible,[data-a]:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.link{background:none;border:0;padding:0;color:var(--brand);font-weight:700;text-align:left}
+.link:hover{text-decoration:underline}
+.seg{display:inline-flex;gap:2px;padding:3px;background:#E4E6EE;border-radius:999px;flex-wrap:wrap}
+.seg button{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:0;border-radius:999px;font-weight:600;font-size:13px;background:transparent;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button span{font-size:11px;font-weight:700}
+.note{color:var(--sub);margin:8px 0 10px;max-width:1150px}
+.empty{padding:22px;text-align:center;color:var(--sub)}
+
+/* the prototype's own bar: not part of the app */
+#pbar{position:sticky;top:0;z-index:50;background:#16181D;color:#E8EAF0;padding:7px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px}
+#pbar b{color:#fff}
+#pbar .pgrp{display:flex;align-items:center;gap:6px}
+#pbar .pseg{display:inline-flex;gap:2px;padding:2px;background:#2A2E37;border-radius:999px}
+#pbar .pseg button{border:0;border-radius:999px;padding:4px 11px;background:transparent;color:#C9CEDA;font-weight:600;font-size:12px}
+#pbar .pseg button.on{background:#F5A623;color:#1A1408}
+#pbar .pbtn{border:1px solid #4A5060;border-radius:999px;padding:4px 12px;background:transparent;color:#E8EAF0;font-weight:600;font-size:12px}
+#pbar .pbtn:hover{background:#2A2E37}
+#pbar .pbtn.hot{background:#fff;color:#16181D;border-color:#fff}
+
+/* shells */
+.hero1{background:var(--hero);color:#fff;padding:12px 24px 14px}
+.hero1 .t1{font-size:24px;font-weight:800;line-height:1.15}
+.hero1 .pill{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:13px;font-weight:600}
+.hero1 .tabs{display:flex;gap:4px;margin-top:12px;padding:4px;background:rgba(21,21,168,.55);border-radius:999px}
+.hero1 .tab{flex:1 1 0;text-align:center}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border:0;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;background:transparent;color:rgba(255,255,255,.9)}
+.tab:hover{background:rgba(255,255,255,.14)}
+.tab.on{background:#fff;color:var(--brand)}
+.tab .n{min-width:18px;padding:0 5px;border-radius:999px;background:var(--warn);color:#1A1408;font-size:11px;font-weight:800;text-align:center;line-height:18px}
+.hero2{background:var(--hero);color:#fff;padding:8px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero2 .t1{font-size:17px;font-weight:800;white-space:nowrap}
+.hero2 .tabs{display:flex;gap:2px;padding:3px;background:rgba(21,21,168,.55);border-radius:999px;flex-wrap:wrap}
+.find{position:relative;flex:1 1 240px;min-width:0}
+.find input{width:100%;border:0;border-radius:999px;padding:8px 14px 8px 36px;font:inherit;font-size:13px;background:rgba(255,255,255,.16);color:#fff}
+.find input::placeholder{color:rgba(255,255,255,.85)}
+.find>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#fff}
+.find.light input{background:#fff;color:var(--text);border:1px solid var(--border)}
+.find.light input::placeholder{color:var(--sub)}
+.find.light>svg{color:var(--sub)}
+#findRes{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:#fff;color:var(--text);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);overflow:hidden}
+#findRes button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:#fff;padding:9px 14px;text-align:left;border-bottom:1px solid var(--border)}
+#findRes button:hover{background:var(--hover)}
+.icb{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.16);border:0;color:#fff}
+.lay3{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:calc(100vh - 40px)}
+.side{background:var(--hero);color:#fff;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.side .t1{font-size:15px;font-weight:800;margin:6px 6px 14px}
+.side .tab{justify-content:flex-start;gap:10px;padding:9px 12px;font-size:14px;width:100%}
+.side .tab .n{margin-left:auto}
+.l3top{display:flex;align-items:center;gap:14px;padding:12px 18px 0;flex-wrap:wrap}
+.l3top h1{font-size:20px;font-weight:800}
+main{padding:12px 20px 60px}
+body[data-look="1"] main{padding:16px 24px 60px}
+body[data-look="1"] main.narrow{max-width:1196px;margin:0 auto}
+
+/* job cards */
+.job{display:block;width:100%;text-align:left;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px 9px;line-height:1.3;overflow:hidden}
+.job:hover{box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.job .l1{display:flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.job .l1 .id{overflow:hidden;text-overflow:ellipsis}
+.job .l2,.job .l3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .l3{font-size:11px;color:var(--sub)}
+.job.done{background:#F1F8F3;border-color:#CFE8D6;color:#5E7D68}.job.done .l3{color:#6C8A76}
+.job.working{background:var(--info);border-color:var(--info);color:#fff}.job.working .l3{color:rgba(255,255,255,.88)}
+.job.long{background:var(--warn);border-color:#E0951A;color:#1A1408}.job.long .l3{color:#4A3408}
+.job.paused{background:#F0E9FE;border-color:#CDB9F7;color:#4C1D95}.job.paused .l3{color:#5B21B6}
+.job.fixed{border:2px solid var(--brand)}
+.job.working.fixed,.job.long.fixed{border-color:rgba(0,0,0,.35)}
+.job.open{border-style:dashed;border-color:#B8BDC9}
+.job.driver{background:#FDECEC;border:1px dashed var(--err)}
+.job.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px var(--warn)}100%{box-shadow:0 0 0 0 transparent}}
+[draggable="true"]{cursor:grab}
+.dropping{outline:2px dashed var(--brand);outline-offset:-2px;background:var(--wash)!important}
+
+/* board */
+.btool{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btool h2{font-size:20px;font-weight:800}
+.navb{width:34px;height:34px;border-radius:999px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);display:inline-flex;align-items:center;justify-content:center}
+.navb:disabled{opacity:.35;cursor:default}
+.un{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;align-self:start}
+.un .job{padding:8px 10px;white-space:normal}
+.un .job .l2{white-space:normal}
+.sug{background:#E9EEFF;border-radius:12px;padding:10px 12px}
+.bA{display:grid;grid-template-columns:216px minmax(0,1fr);gap:12px;align-items:start}
+.bA .cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.wcol{background:#E9EBFA;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.wcol .wh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+.wcol .wh b{font-size:14px}
+.wcol .cap{height:4px;border-radius:4px;background:#fff;margin:0 4px 2px;overflow:hidden}
+.wcol .cap i{display:block;height:100%;background:var(--brand)}
+.bB{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.tl{overflow:hidden}
+.tl .hrs,.tl .wrow{display:grid;grid-template-columns:128px minmax(0,1fr)}
+.tl .hrs{background:var(--shell);border-bottom:1px solid var(--border)}
+.tl .hrs .caps{padding:10px 12px}
+.tl .hgrid{display:grid;grid-template-columns:repeat(11,1fr)}
+.tl .hgrid span{padding:10px 8px;font-size:12px;font-weight:600;color:var(--sub)}
+.tl .wrow{border-bottom:1px solid var(--border);min-height:66px}
+.tl .wname{padding:10px 12px}
+.tl .wname b{font-size:14px;display:block}.tl .wname .sub{font-size:12px;white-space:nowrap}
+.tl .lane{position:relative;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / 11 - 1px),var(--border) calc(100% / 11 - 1px),var(--border) calc(100% / 11))}
+.tl .lane .job{position:absolute;top:7px;height:52px;padding:6px 5px;font-size:12px}.tl .lane .job .l1{gap:3px}
+.tl .now{position:absolute;top:0;bottom:0;width:2px;background:var(--err);z-index:3;pointer-events:none}
+.tl .nowtag{position:absolute;top:-10px;transform:translateX(-50%);background:var(--err);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;z-index:4}
+.tl .doors{display:grid;grid-template-columns:128px minmax(0,1fr);background:var(--hover)}
+.tl .dbar{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;align-items:end;height:52px;padding:6px 4px 0}
+.tl .dbar i{display:block;background:#AEB4F0;border-radius:4px 4px 0 0}
+.tl .dbar i.hi{background:var(--warn)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;color:var(--sub);align-items:center}
+.legend i{display:inline-block;width:22px;height:12px;border-radius:4px;border:1px solid var(--border);vertical-align:-1px;margin-right:6px}
+.bC{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start}
+.lanes .lrow{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border)}
+.lanes .lhead{background:var(--shell);border-radius:16px 16px 0 0}
+.lanes .tiles{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lanes .tiles .job{width:150px}
+.lanes .tiles .sep{color:#9AA1AE}
+.lanes .num{opacity:.7;font-weight:600;margin-right:2px}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.day{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.day.today{outline:2px solid var(--brand)}
+.day.closed{background:#E9EBF0;box-shadow:none}
+.day .dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.day .dh .link{font-size:15px;font-weight:800;color:var(--text)}
+.day.today .dh .link{color:var(--brand)}
+.day .meter{height:4px;border-radius:4px;background:#E4E6EE;overflow:hidden;flex:1}
+.day .meter i{display:block;height:100%;background:var(--brand)}
+.day .meter i.hi{background:var(--warn)}
+.ev{display:flex;align-items:center;gap:6px;width:100%;border:1px solid transparent;border-radius:6px;padding:3px 6px;font-size:12px;text-align:left;background:var(--infoBg);color:#111}
+.ev.out{background:var(--okBg)}
+.ev b{white-space:nowrap}
+.ev.in b,.ev.in svg{color:#1D4ED8}.ev.out b,.ev.out svg{color:#14532D}
+.ev .c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .u{color:var(--sub);white-space:nowrap}
+.ev.tent{background:#fff;border:1px dashed #7C8FE0}.ev.out.tent{border-color:#5AA772}
+.ev.nobody{border:1px solid var(--err)}
+.ev:hover{filter:brightness(.96)}
+.ev.flash{animation:flash 1.6s ease-out}
+
+/* crossdocks */
+.tbl{width:100%;border-collapse:separate;border-spacing:0}
+.tbl th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);text-align:left;padding:10px 12px;background:var(--shell)}
+.tbl td{padding:11px 12px;border-top:1px solid var(--border);vertical-align:middle}.tbl td>b{white-space:nowrap}
+.tbl tr.sel td{background:#EEF0FF}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:var(--hover)}
+.tbl tr.sel:hover td{background:#E6E9FF}
+.att{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.att button{display:flex;align-items:center;gap:12px;border:0;background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:8px 12px;text-align:left}
+.att button:hover{background:var(--hover)}
+.att .ib{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.att b{font-size:17px;display:block;line-height:1.2}
+.stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-bottom:10px}
+.stages button{border:0;background:#fff;padding:8px 10px;text-align:left}
+.stages button:first-child{border-radius:10px 0 0 10px}.stages button:last-child{border-radius:0 10px 10px 0}
+.stages button b{display:block;font-size:20px;line-height:1.15}
+.stages button.on{background:var(--brand);color:#fff}.stages button.on .caps{color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:12px;align-items:start}
+.xrow{display:grid;grid-template-columns:170px 150px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;border:0;border-top:1px solid var(--border);background:#fff;padding:10px 14px;text-align:left}
+.xrow:hover{background:var(--hover)}.xrow.sel{background:#EEF0FF}
+.dots{display:flex;gap:3px;margin-bottom:3px}
+.dots i{width:15px;height:5px;border-radius:3px;background:#DCDFE6}.dots i.d{background:var(--ok)}.dots i.c{background:var(--info);height:7px;margin-top:-1px}
+.kan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:start}
+.kcol{background:#E9EBFA;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;min-height:240px}
+.kcol .kh{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 4px}
+.kcol .kh .n{background:#5B6472;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px}
+.kcard{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:8px 10px}
+.kcard:hover{box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.kcard .id{font-weight:800;color:var(--brand)}.kcard .chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.kcard .chip svg{vertical-align:-2px;margin-right:3px}
+.panel{padding:14px}
+.dstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.dstrip button{border:1px solid var(--border);background:#fff;border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dstrip button.on{border:2px solid var(--brand);background:#EEF0FF}
+.dstrip .fill{width:22px;height:34px;display:flex;align-items:flex-end}
+.dstrip .fill i{display:block;width:100%;background:#AEB4F0;border-radius:3px 3px 0 0}
+.dstrip .fill i.hi{background:var(--warn)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--border);background:#fff;border-radius:10px;padding:9px 12px;text-align:left;margin-bottom:6px}
+.opt.on{border:2px solid var(--brand)}
+.opt b{white-space:nowrap}
+.mailbox{background:var(--shell);border-radius:12px;padding:12px 14px;line-height:1.6}
+.mailbox mark{background:#FDE6A8;border-radius:3px;padding:0 2px}
+.fgrid{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1fr);gap:0}
+.fgrid>div{padding:8px 10px;border-top:1px solid var(--border)}
+.fgrid>div.h{border-top:0;background:var(--shell)}
+.fval{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:2px 8px;font-weight:600;background:#fff}
+.fval.w{background:#FFF1D6;border-color:var(--warn)}
+.req{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:6px;flex-wrap:wrap}
+.req.off{opacity:.5;text-decoration:line-through}
+.reading{padding:30px 20px;text-align:center}
+.reading .bar{height:6px;border-radius:6px;background:#E4E6EE;overflow:hidden;max-width:340px;margin:16px auto}
+.reading .bar i{display:block;height:100%;width:0;background:var(--brand);animation:rd 1.7s linear forwards}
+@keyframes rd{to{width:100%}}
+
+/* record */
+.steps{display:flex;margin:14px 0 6px}
+.steps .st{flex:1;text-align:center;position:relative;font-size:12px}
+.steps .st:before{content:"";position:absolute;top:10px;left:-50%;right:50%;height:3px;background:#DCDFE6}
+.steps .st:first-child:before{display:none}
+.steps .st.d:before,.steps .st.c:before{background:var(--ok)}
+.steps .dot{position:relative;z-index:1;width:22px;height:22px;border-radius:50%;border:2px solid #C4C9D4;background:#fff;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;color:#fff}
+.steps .st.d .dot{background:var(--ok);border-color:var(--ok)}
+.steps .st.c .dot{background:var(--info);border-color:var(--info)}
+.steps .st.d b,.steps .st.c b{color:var(--text)}
+.steps .st b{display:block;color:var(--sub);font-weight:600}
+.tiles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--shell);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:15px;margin:2px 0}
+.flag{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;margin-top:6px;flex-wrap:wrap}
+.flag.warn{background:var(--warnBg)}.flag.info{background:var(--infoBg)}.flag.err{background:var(--errBg)}
+.rq{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.rq .ib{width:30px;height:30px;border-radius:9px;background:var(--wash);color:var(--brand);display:flex;align-items:center;justify-content:center}
+.logi{display:flex;gap:10px;padding:7px 0}
+.logi .ib{width:26px;height:26px;border-radius:50%;background:var(--shell);display:flex;align-items:center;justify-content:center;color:var(--sub)}
+input.txt{font:inherit;border:1px solid #C4C9D4;border-radius:10px;padding:7px 10px;min-width:0}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(17,17,40,.45);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
+.modal{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(100%,560px);overflow:hidden}
+.modal.wide{width:min(100%,980px)}
+.mh{background:var(--hero);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.mh h3{font-size:16px;flex:1}
+.mh button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:4px 12px;font-weight:600}
+.drawer{position:fixed;top:40px;right:0;bottom:0;width:min(100%,400px);background:#fff;z-index:55;box-shadow:-10px 0 40px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.drawer .body{padding:14px 16px;overflow:auto;flex:1}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;margin:10px 0}
+.kv span{color:var(--sub)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:#16181D;color:#fff;border-radius:12px;padding:10px 16px;max-width:min(92vw,640px);box-shadow:0 8px 30px rgba(0,0,0,.3);font-weight:500}
+.try li{margin:0 0 10px}
+.try ol{padding-left:20px;margin:10px 0 0}
+select.sel{font:inherit;border:1px solid #C4C9D4;border-radius:10px;padding:6px 8px;background:#fff}
+@media (max-width:1100px){.bA .cols{grid-template-columns:repeat(4,minmax(0,1fr))}.bB,.split,.bC,.bA{grid-template-columns:1fr}.att,.stages,.kan{grid-template-columns:repeat(3,minmax(0,1fr))}.cal{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles4{grid-template-columns:repeat(2,minmax(0,1fr))}.lay3{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body data-look="2">
+<div id="pbar"></div>
+<div id="app"></div>
+<div id="over"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL0AAABgCAYAAABId3PBAABFL0lEQVR42u29eZxdVZUv/l17n3OnqkoqlTmBQEiYAiIIik1UkhZlBlEStdV2op+tLaJ2t9oOXSm7HZ4t2ko74HPACTQlgogEBExQQNEgAjFkABMqpDLXdKcz7b1+f5y9b526uVX33EoCvvfj5FOfqtx79rT22muv9V1rr004wg8zExFxEARLXdddBCACQOZr+5sBQClFUkpOfG6/YwAi8X+qbwYADQ8P7ymXy5vnz5/fZ9sGACLiCfqG/fv3z+vs7HyllDIar+40Y7X9V0qhwThsXVkAvyKipwGgWCy+oL29/QwAYQO6NOx2fZs7duz4xcKFC4csrVPOiyAiXSqVzmhra/tGgs71bVCDvxUAt1gsPjhlypT37d69e/aMGTN+IqXMa61ZCIFx6iEzzny1Wv1ioVD4LjM7RBSl5SUAQgihoii6QQhxJgDf1MtaayB+gevppbWGECJXLpfvPeIMz8x0//1PdIRh2M/PwhOG4aDv+3eFYfjaOmI16p8DAL7vX8vP4lOtVhfbPvie95vDUN8iy8gtzI0EgCAIfjXZdoeHh98PABs2bMgEQbCplbJRFN3RYp/JzpfneV+ZTH9LpdLWwcHBY4800zsAMDw8/BbTrs/M6gj+6DrCrhkcHOwEgO7ubtFAamDbtm05Zt5uyodHsG8+M0eVSqXX9mFkZOQkpVTIzJH5SV2fUipiZuX7/u4H77yza6LFPR7DF4eKf2dIFbTQdsTMKoqiA8PDw9Ntm0EQXG/6FaQsv6Ovry+ftt8Jhu+28i0lPwTMzL7vb/7+979/FJ4F1UYAQBRFa0wHwmdBkGpD2JDjWbifmduYWSSJy8ySmcnzvIvtGjnC/YqYmUdGRl5HFHejUql8IjGBrT7K7GybV6xYIVtgHmJmMTg42BlF0TMJBkm9mTKz9jzvJlNf1szxO1OORTOzjqIoGhgYeEEaac/MrllY17RILzunTzPzwuSCP6IMv23btmNVpKp2sPzsPj4zs+d5H09Ki+TgPc+78RAYr5WFyMy8k5nbLX2UUo8mGXgyTM/Mf2pxXqSxBf57kotdMTOXy+XLjcqRMSriaUoplXKeQ7MTv6N+XsaT8Lt3735zor86LcMrpXYy8wnJsYsjKOgFAHR2dl4ppMgZ44fw7D4OAO26ztu3bNmSJaLI2hlEpJh5ZjabvdC8K49gP5SRhjcTUcl89iIhxKl1RnpL/GsMtP60ujEzSyJSg4ODZwgh3mP61UrbGoBQSvUNDQ3dbYzmCAAymcxWIcROa1SmNPzPaqbSmDm7ZPbs2Tck+ksp+imjKNq3f//+i4loi6lLHWmmV8xM7e3tb0yBSByph+Ix0rELFixYlPjMSrvLAHQe4QXJAAQzIwzDm2qzovWVhv7qEOqFEGIgKWTSPO3t7dcBcCcxL9qgYT+bP39+RWvtEJE2SFBVa/1YI4RpnHlBJpM5PSkUGjH8zp07XwbgJwCE1ropw+sYwhFBEIz09fVdPHv27D/VI0RHhOmNROEgCE53HOeFduU9R0yvhBAim80uTHymAUBK+ZZnoQ+W6f+cz+d/n9CDrzxMc+C1MCcqiqJ3OI6z1EjoVudEMDOUUr11zG3H8EhKprfvn8zMM4iI6+0tIooOHDhw6syZM28FkDVQaFMJb96pKKUuW7Ro0R8aQaLiCDIbhBBvNoTVrUivI/RYySaJSHued5LWeukk1Qtuoe/a0KLXqFQURdHLhRCLrLpwiOPqS2lf8cjIyAwi+uwk29VG2j7x2GOP/c6qiGOYSYg/pNw9rArUWSwWlyR50S5OZl7U2dm5xnXd6YaZRYr+WT/AawuFwn3j+QAOO9MbYkTbtm3LOY7zuhba4TpnVP2PNtugbpE5iZlRrVYP1C3IK4QQTkrVRtf1pVE/D/pMa81GB476+/t/bB1ljuO8PjGmQ30G0khoItJtbW2fFULMPASmBxH95KyzzgrrdgmdkPRV810zAaYAoKOj47QEDi+ISD300ENzAKwRQhyV0u6w7UcAXkNEd7Xi9Dosqg0ACsPwoiMFBSqldIuoSbVSqSywUo+ZHaXU44eAnLSGVUbRnQn6dDLz7rr+TcoPZ36/dSIExCIWIyMjL0/AuZNBn2zZcWFGg0htSEnX0ECu30vCktu2bev0PO8PLSBqNb+F53mXJ+uaCN04IrzvOM5b6qTgRCteAngcwFV1rn+7DVK1Ws1orU9oa2t7hxDinJTSigGQUqovn8/3W9d7EARnu657apM6bB88ACsA7K7v0zhqDdVJfSmlfNIwnwZwAYDZiXEfEjoGYOd46pXVk9evX++2tbVddwjGugYgtda/k1I+bunYyGZQSj0C4JQU8yPMznH6+vXrXQN8tGmtfy6EOMtIbSfNDqy1Rhh6K3K5tp8ZCR8+a1ajJfLOnTtnKKUGUkozu5r/LWUb2SiK1rciTaIoWp10pHie9z8pJInFg+86jDsgmPnmw+Sos3Q9ezynS8IX8SGzQ0aHsqsUi8X3jber2M+iKPqnFpxUrJSq7N27d65Rb+5JeIjTOiG5WCy+KY2EP2JhB8xMvu+/rRXvHDN71Wp1sVE9XOMtHfOzevVqycw5Q9j3pazffn+V3X537drVppR6JsWCtAzy96ZfmUb9SvsDAMVicbZSauQwqDbaqAbR9u3blzRSN6wHevfu3ceFYVhuwakzHnNW+/v7j5lAtbGxPC9uYXyRGcellUrpK5NheGb+h+eM4ZPECILglyn1efv9PSnd0Y6ZzI+nYHq7oCpWnzd1XJqib3bC9jDz1LQu/mZexSiK3nWY7BxtdrDi5s2b5zfqX8Lz+rNDlPKRCRuYMEDMtr9///4pSkV7UjK+XVADLdhXyV3yA1Z9e04Zfmho6DillJfSHW0n4h1ENKE7OtmGUupOQ6MohXryi6QkYOYbUzCeJeq3x1MdJkMbpdTalEyvU36/n5k765k+YbxePkF7uhVpHEXRmycymJN9SKgpUasLOS3DB0HwkWb9eVZUm1h/DD7Uik7HzIPMPKOZNLXbdaVSWcDM5RSTZgl+pa2bmWcw81AKIluJ87emnDxUhjfqm8/MWmt9qExg+7fdqnwJhiNmFnv27GmPomi7qUcdyo7CzAeYeXqKOXLM72tbjGdKq3ZZhv/ooTD84cTpFTMLKWllSgeFMpb3L4lov/XiNsGaOZvNvgtAoQm+bh0pTwH4OTNLc7DgNQCmpikLYAuA39ThwJOmsZRyJYAMAGWjLCdAjXan8WlorfcTkUdEyYMykoj0jBkzuqWUxzTAuS2qtB/Ar5uMTwHgKIruJKIDKeYIZkf7fYshDmneiwA41Wq1O5PJfPpQcHhxmKS8JCIeHh5+keM4L7JQXYq2SQhxQ0ppqYvF4mwhxLtT1K8NVPklIvKt+1xr/ea0Tpgoin5q/s4CkMaeSPNDjYSBEKKZMOCEs+mWZLjEuAQUYsQwf9KbGTHzaUKIa8aBRa3n8np70qgJMxKAmwBg3bp1aZx4GBjY/YhSKkrppErzhACcSqXyuUKh8Mlk8NhzrtqMjIx8PuW2ZrfbJ5k5ayMfJ1BrrD7+/RS6omJmrZR6ysTRS6teKNU0xLlm/DLzUYdDGBjD/sxE2G0zmtzOzJ9uQsfIHIy4NekQtGcEmPk349BJGcPxoSAIXtEE0bHv9jFzW0pjnogI69evd33f33yYnH8WzflaEiE8lHlxDsPEkhAi2rJlSzafz78m5Q5iVYheAIGJi4kSg2HrsjdOEM3M1wB4cwqnjgbgeJ73z21tbWWDzatcLvcGALkmTg8bh9MP4GxmPqeBM6reAWUiOcGm/nuJqM+MhQDAdd0V5p2J2k7S5NiUIRs76134URT9g5TyZQ3oxPF0MSqVyjvb29vfar4fr0+2P7cRUTmlOsFaa0lEoXFSnXCIkj4yvPENInq3Wdwq7TngIx52UCwWz2sRdvJscP9EdRsD8LqUaICVjN9LSgVmls9W2EG1Wj02aXgzr3eZeUuTtq209Zh5mu/7/91E0tvP/8u0lWFmKpVKc6IoOtDo6GSizNeM3r23SUiH7evLW0GwEsZsq6ecGkp4pdQNtv1DlfCHOwyBc7ncm+skRDNdkQF8xejrlJCYdqdwAXRkMpnFxgBspsdHAByl1MZ9+/a926ImJmz1xebARiuBVqpFiSSjKOrN5/PbLYMQka5Wq0tzORzfpG0bev0AEQ0GQTA3Zbt7E2oFh2H4WSllVwPj1bY9AOBDzHw5gJmIw67lBEDAZiHEbw2ztRQpOzg4+Mi0adMmazeGAFyt9U1SyrdZm+5wSXjnEKU8EZEaHh6eLoS4zKIHKYvnAJzX1NKOI0qbqTShWSTPSCkvnzt3brnOifJ3LSxItDiO2vuO4/zQIDO100OZTKaVtn9kGGxOSlSj33C8z8znAXjrOLRiANLzvA/l8/kiM78TE8dFaQAiiqIfZ7PZqEWkRAOA4zgbtdZDQohOtJBGxao0QRD85NOf/vSbbVj0c67SJLcyIsLw8PA7JulpjJr8pDH+bJub6s9CGodXOzPvOIKqTdLgKySx+f37909h5l1NsGjrlRxi5jmm/O+a0NN+fjkz086dOwtKqSfGGaM9K/obU/dRzFycoE/WmFe+76c6uD2eb4KZ72uFL4yxz9Vq9ebu7m4xEcDxXDK9AADf9391CGGrh5RdwBDrh0NDQ11Jhrf6fBiGrz3C2Q5Cg6R8IdGubfvKtN5fpdSPEuU3NClnGfNvACAM/f8YR3+2cxIEQXCmQZLenxIZ+p0RGjQZnigWi7OZ+akWnGO23bvOPfdch5mpPm3LXw3DDw0NLY6iyH+Osh1sYOYV9X2qiz255QgvSJtC4yUJg8u2vTpFROUYqc3MXcy8t4kktgbofGY+1oR9NIIfbd2ft/SJoujBJgvKej3f36rX0yBI2LJly5RqtfpgUnqnkPI2vv7aZNjIXxvTO0Zy/NshWumTOcxQZOZ32vQTfHBOG7u9zmfm0mGIamyGrT8yitbU2k4T8lBTjXbu3GlVo+kmNGNCpjfj6jS4/niYvDahCh2mfy9sojLG9I39GQtbUW3se2vXrs35vr9uErtrZBbbegPBHjG15lC2D8XMUkr5xqRX8Ag/1kDMAjg9IRHqDR3bl8sBtGFs/syJDDDV4k9o+nOL8SfIRNtpQx4ghPjp/PnzKwCwb9++jNbaaYaOKK22KxW+BcDFExivFEXRNURUNP17PSbOwBB7a4W4n4i2NTosMgHD87Zt23JLly69LZPJnIvWD55btO34LVu2HHRY/K9ByksAqFQq51ip0kIQ1UQ/rUrYaxthyAlp+5vDFNXY7Dk5sePYtu9O6z22urmxj05LYOd6glj6/jAMd4xDO2u83mJRNuP5frKJQW9363emVW3s7sbxEczbD3HX1xzHgrfkG3i2IEsCACnlm6yEIKJUR/dSYONpkvnYd69i5s8S0T4Dn7KVTsx8CoCXonm2AwZAJmfLQGI7ZyttrEFn6qVEXIxDRI9IKZ/g0QzJmpmPAbC0iW/BQpiPAfi9iZtRmUymPVG/GI/2juPMbULn4vDw8DVWCgNYBmDRBPAvG34YAXB7cieaiOGNj0Az84+EEBcn4ONJaQ8AHCHEixEH+9FfBdObyY927drVJqS8rAU1iQCUMDZPS9IpVTBOqLRbIQOYEobhYgD7Etu2MJP1BjO+ZmEHpLU+sH379lcsWrRoeNJ6V7xApFEHLgWQTxN2oJTqdRxH2XAJUy61E6gBY1g16zNdXV19zJw1OP4b6so1YjiJOI34HrsImzC8ICIVhuENiM8RHwrDJ58zm/T12WX6devWSWZWlUrllY6UR6VwHFnJ02+k30iSV4rFInV0dAjP8zpYqZe52eznHMeZmdI5o13XrdYRSJlteUWKBWkly+2LFi0aNvaBmgTDW4momRlBEKzIZDLN+i+11mpoaOjmuv7PSTnhNIEndaMQ4otGPQhMLPxrmjjdahGVybihZgxfqVSudxznrYeJ4YWxcU7r7u4WQojnNpKyXp+PlPqJ0eNTnVMNw/DLKet/e4vH+aYkdEsb1bjU9E2ltA1edbgOizz55JPHh2EYNLFT6h1GIhGz8r5D0IvtmdNXm7qyKWlq+7mv0UmsBjq8zev/hRbOtbZy9re6devWoyfjGDvs6E13d7cgIrVx48a5BJxvXO7NGEUa6fd9SzDraav7cQ3TbU0h5bVBjP5MRCNGj6/ZDK7rvsH0TTepQyilngJwXxodNg0tFyxYcIXjOC5SJJESQtzUYB7yk2zf7rg/dl33l4aWNhXGm5rsHCbBbHgHEQ01OSxiY/Y/k8lkPoDRSMjDhc5px3Fyxx579Kkpd/tnB5uvVqvvbjFufn0S2ZioboO/N6s7ZGYul8s9Se+r+buNmdNkO7A70H+26oQZTwKuXr1ahmH4cBOnjO1ThZmPbiDpPzcJSW+9nkPMfHRSGnued7y5KCFNLP+rJ0JNEr6ZjyUdSinRtpaOBEZR9InDMS+HQ6fXAJDJZFak1bmNFPu+sfCdZtI0DMOXuq6bSqoKIX6T0H8lMysAywHMT2FrSACR4zg/OlQpz6P3N51GRGcA4PFyL2qttRBChGF4XyaT2ZFAmywtZ00W9QDwn0S0o45pXy+EcNE8bv4pAPeNF1G5fv16l4jCoaGhd7mu+58AonEiNMerPx2DaU1CCGitX3gkjdmWdNbh4eETlFJpwg6su7zEzPOb6WfWeIqi6I8pY88HmLmrXp832Q5Suf6VUg8cDr3RSiOl1KdSSGmbXeAtSYmc6P8tLXoz7Xt/3rBhQybhGaa1a9c6SqmNabD5MAw/N55ktSk2qtXq2+oyTXBKe+7GMAy+k3Jcynhmn0yk9qDnVLWJouijKbffkJl1EAS3NnM0WKbbuXPngiiKqk1Uk4Ny5SRUmy6l1IG0qk0URe89XKqNcc48kXLBHpQBIuHUWjsZpvc870JL58QRyWUpokutavTicRx9rpn3lm4CsaqP71fXAaCRwcHXtZglw5vMBXKH25BVJstY2ksWCHEi1x80g8BsP2bNmnWmlLLZrSV2u7s7UdaiNpcIIbpSlHe01pVdu3bdehhUG0lEXK1WzxZCnNhkO7c3kqypzwCRgD1ntCDdFACplLo9l8utqcfWDZQ40fgsnf4E4GGuS79tQsdDZl4ppfx+4v1mfYuEEE6lPHL/I/f+5DIAHHHwpLkwwWmispBpJzsyMnK6gcnFcyHlpVFtzk4JBVrVZvf+/funTASB1RmxX0whDaxa9eKEZLPJlNJkVrN1N92B0jxr166tv+YxbLZ1J6VynbSXKY4WjgkbVkqVh4eHT0yEA9hbEzvDMNzXZNcLTX8+XL/j2b/DMLyQx97kl0qlGTqw5+Hbf/iZaXZ8Dz74YD6Kor6UY7Nq0WePlDHbis76hRZUG1ZKfS0NY1kdVCm1vgnTNkpyZBnneDbJlNKoA+Vy+bVJnXqyao1RywrmQq+JJtTeBrh9y5Yt2Ub1GOQpLWNYteZjdXRwAKBSqbwlpb/jIDXC1rF3796XR1FUbiEm3oQlVx/73n/98ywAWH9bd8GOL2ox3aPv+/ccCfUmbdgBdu7cWYii6OmUE2KNkaaBQwlCH2NgvKaSiZlvSEhGu0v8W8pdgpl55759+zqa7UBppDzH13JekoIu9rDJ/24gVS0NjkoZCm3TnGxi5lzy0DSPXmP6q5Snr37ViOGDIDg7iqLh1CfORnNlbmQuzweA8r1XXFa596KP0Cgy96mUQtPyT/9dd93Vdqjz1LJOb8IOkM/n/1ZKuQDNb4aoucJd1/0tN7impVEflFIvMY6Zpk6dIAjuSup/HF8G8LoUurDtx60zZ84sGp110pDYsmXLmIhYCPGGFLaBDTu4cYJ3s+anqSxCnCjrA0TkGZsgGWx3vEkDkibp1mo7Dzx6m98Zruv+Qko5JQ3kqLVWEEJqFT1ZrQ6cT9S2s+/Ba/MOe9eRokvYTEm1NLw+pb0iALCUcs6JJ554IgD09vaKZ1PSS7NKf8zp8qqHJjz042n0sYTu+PUmUsBKvvKBAweOTpYtl8tnpdQ5lVKKy+Xy2Yeqz1vJMzw8PD0FYmQh0t81OveZkLIvTKueBUHQWz+GBMLWnZKWg8w8K4nSMPOLOE4MmxZBiiHYMNi25+ktiyxPV+689Av8m0u5uubCA6X1/2suAAzv3XG8UpGfMpw7ZGbev3//3x9uvV6kUG3Upp07ZxDR+UhcR9lEooWl0sDqlMiIMuENL2/SJ1vPo9OnT9+RZJxcLvcmjEZXNtuBHn/b2962PsUO1OyRzEy5XO6ilIgRlFI/NTuLbIBYAMDcBHoxEXJVKpVK/2JokNypFDNnEiHfE6FIjDiicq+5Yzfk+GqdNQCmI91NKQqA9KrFPTv+8vhFs4854SlAoHjnJa/KOOEHKsMqyOWdLgzufTUA/O7OH/VrpXe14nQqFHIvfk4MWN/339qKARIEwZ1pDBD7/cjIyEkJl/aE+ny1Wv1UnWTKGcM2lU59uFI8J3Tn25vsgNro397Q0NBxjeiSsEuubCKh7S76sQZ2gWRmqlZL56eghQ1Mu8L2pa+vbzHHN5q3JuGjaN/vH7j7DADg9de7/Lurp5Rvf2VfcOdFunjbhT7/+hKu/vLSz9VUU796m9n1UvFSGIb3P9s6vb1R7q0tMsT3U9YvmJkKhcJ55qa/iY71SY5vCVxjpWNsRJbPBXAMmt8fJZVS/sBA6h2oadhBX1/ffMSHMybaAW0y2Qc6Ozv/MtERvAMHDrSlwOSfeOihh641zDpmR4hvLsw2w+bZ7MY7+/r6fkVEevv27Qtnz579CwDzkO6Yn43ZL2qtL3nJ0lc9wlu+lKWz3hWO7Nl0baEte7QfciQFXK8clKij/f/UmJZ5vQkhSXXXLDOf9Nhjj007nMcHRbOJHR4ePkFKeY4hBmP886IRAKgo2r958+Y76gzHcYlHRKy1vgij12UeVLfWOgKglVLbh4drxpCOc106b8DoedWJzrLqMAx/NWfOnL+kPfvZjG75fP41UsoC4nycE52xRRAE3zWRn+PSnIhmY+IzueR53geXL1/uwWQ1S8yV2r1792whxAWJuYoa/PiGprcsWrRo+PHHHz969uzZd2YymRO01r51Lk3wE5oxjIRh9ZJMJvMQb7kjSydc45fuvPSC9oJzVaXEERiUL4CUlt/O/c1NW7H1yxkAGDiw+9EWHKPacZzpxxxzzEmTcKaO+zhNJla3t7e/VwiRTVuhZr79tNNOG+QmWbESi+p413UvtNK8YUdGY7fuX7hwocfMLhGFTz/99DwhxJtMuWbBZRBC3GAPQODQwojVtm3bcp2dnR8wUn6iE1/SOJDuYOYJBUFXV9dRE4xFBkFwa3t7+50NTjUJAHr27Nn/AmBamjn3ff+bnuedIKV8wHGcGYY+qeZZa1VVKrg0kyn8esOGDRn88NSQ739HR3Xo6a8qZFmzIkcKqpbDsigs+AIzaN26AQUA2UL+Ua21b9qa6AgpIU7WKoQQLwLw28MVgzMR09vbrdsArLPqAzPDSKwx2w0RFDPcsFr9OjNTb29vqpM/hUJhsVLqfq11OBqZGN95XOeWdqIougEA/vznPxMAtLW1LRFCPKS19hN6MhEBzDUYD0QkmNXI008/cucJJ7yUTTTmIak2e/bsOQrATqXUMw2NTWZCzJhuuVxeN3/+/P0T7DBsbJunC4XCA4COAGHfrV3t+cwzz1zTwHgFEUVr1651isPDRZLyq7G3XwtAMMxZX7PKWQgQIPa2t7c/Ojg4+PZMxrnVr3JZA44QYGiQladCCG2VRiKhBVgxq2zo+zd3TJv5a2Z20LtSUQ/08Iue/q8p7ZmFpRJHBEIuT3K4JP9P5yu//TSvXiGXr+yxWan7VBRtRZxbNFW6P2Y+63Daqn9dKdP+H37swfX/V/rDzAK9K4lW9qri7Refl3fDu/1ARgwWjiRoFRbz7fNPwrLv7sGqbqKeHm13qDDwbnTc7BvR/K5YDUCEYfhoJpM5wwgwPmKSPpkFoIXFUcsr3wLxas6IcRZkUuJzQnon8fK0/dNNrr6ZFFafSrokTnZNsr7a+McvHqdNT9kfZXbHyejJOt6JVxBvuTpb2fTnLzNyrKEJTDqbI6dY1N+i5d/dzatXSOrpUck59arl9e0x06cSykS0+Omnn55LRP2HwR6D00wKHGnpZJhQTaIMno3+pWDkv5r6WvU7mPYmxUDcfa5DPb3R8M/P75nSkT+5NKIjEhCOI6hcCkb8fPu1zCCsGqPmMgB4lZFH2jqmIUXaGHt8sK2rq+sUxMkFDllqOY1pQXz99de7nueJgYGB1BOxa9cuPvNMwGZw6O/vp127djEAnHnmmejv7ycAmDdvHj+Mh4GH6yo4E5jbP5dNXWMGN3fuXNq1axfb360Mcu7csXVu3ryZZ82axUv27iUsW4aNGzfy3r1LaNmydQDi/y9ZsoQAYOPGjQwAS5YsIawDNs7ayCsQXxeS9lmyZAlv3LiR0rxn/+7p6UF3N4AeYOOKFWS/74m/BLq7Yb7Gio0bazbUCvNu/H4vb9y4Yky7e/fupVmzZrH9GwCWLVt2UF+WAdgybx4d7Xniomuu8ccw/OoVklb2RgN3XvHCLFc/VK2yImLJLFQ2B8cv0Vdmvvq2fl57rkM990X1EHgl8DZP06ospdOWQq/XAEQQBC9CHE5+yEw/poLVq1fLlStXqptu+uF7C4X2D1SrFQVAGlxsrBtt9EODmxnrjQQxwACDMGrwmrTttQ8aa0ZUr87ERhsBFLfD4NhMZeYa1susCSAQmV4ybOKn2P1JpONtCxR/B80ABImaMc4AmT5zcjdhcNxwzXwcO0fMYz+0mxATOG6FadQoH6UCszakG3O7z1gs2vaMKZHxPn63BlfaLw1JicZMDZiYBBNr4jqxGpu21mrlmDYQwnaGVKG9za1UvHvesHLlu7qZRQ+RZgahd4XAzCVULj7wQCGffUnZU4oA4UgBraPh/JQTT8DLr9tvJoIbqHAUReEjjuOehuaxPQqADMNwdSaTeX2zfDwtSXp7NvLWW2/tCAL/w/l8/igpJUhQjQ3rlyQn/qLx7OI6rGFsmfrrnMxENVnOjd9qUMpUz/X9qzWXVJPY8o1lzVqNbHod8wUnynFC8RzD+rbhGj/WEKWxzR5ENeaDaXbQCBNtjVkLiTdrImfsHl5bHONMT+3/zBokXThC/RQATuntjatbd66klb3R0K2v+vjUqbmXlIoqEgRHM0XZvHBKZbqeXnHdvlj9aQhZCyJS1XLx0ZRMb4dxOjM7QohofAq1yPTr1q2Ty5cvj1avXn3FlKmdR1Uq5YA5/j4WgZSQIByjgGCwtncf1NLq0RjvGRnZKcxnSQuczGLjGjmYxiyQWIrR6LySMIZskiSsTe+ImMEUS/CE/NbGRmErxhHvCmzq0xxzSMz5BNN/QTTKgxxLbDYsG/cjXhratqk1YdQWArMmQlwHm00kNmdj5ksAvjFN4h2LR1cGj7PomcCmDCVXS+3PuHkwEQTXUNRat+Lftc/MAiUiNvuGymZzzsBw6d43veHKu7q7u8XKlSsVc7cg6olKd11+uqu9T1SriIhYMkg7UshKyR9Apv0LzKBVq5bp0cwqBzNxEPl/zKH9LS0YswuffPLJY00+zkNCnkSC6bVRB96rlWKApBEkgmN8XqBm7VPt/xSzizDKhYh5nAURxT9ggkD8bmwvEDMkg5OfCfOFqZ8FAEkw5RPv2nYZ5l3zudFHhOFYW4eAZkExci/MpBMBAgxB8bik2eMJ9v6r+rZq92KZ/rKhR1znaJsxK8WfmzLa/D9ul8gIYLJdMR0nMEuzxxg6J8Zgf2xd8c2VBEAyawHWNZqZtmwZqtEp7ruZM0NTM56EvmTnVEZKCSGznwaAU045hWK1ZiPxHVdnKazc4EiZUSoy5CCdyxNpll/pOP+WvVh1ruzp6ZkoDAI6CP+U0stKAJTjOO6CBQvOOhyeWWF1+Z6eHv2jn/zobwuFwouDwNccMxYSu3tiE2Vmu32DY6kFHhUd1j1jN3Q2f9qfuIApyrGOz7GQHX2NufYexkqz0WYZoyo1WzWr9iGbbZ7HFhrtWq0W2wWuk5p8sFI2Wg6jZWr1jqo1bKUnJ6pJ6Dtj60v0kMfqK6Zerv1Ods9Mg22y1rt4fLH8YftazZpK9LTORog9xtlMVoZ+9YE3rrh0nZXyD3/jTIdW9qphtfU/Cu35F1Y9DgVIMkO7kkSlHBxo71jw5RixuU81MUxxYHjPRhVFI+PA1Y0XitYvPWwe2RUrVjAAZKXzLxlHwFNI6BzWjuIashPTM6EWWKuT6vXKpL5vyEvEseE5qmaOqr18kIJJAEiMGqVEo5w8qhURa9axDEdssMVqTmLFCqCmrNRkrdFmjBpEox+M0Ys5oaOTgNXsbUL1US2axqrztikkTOUx9KxVUmc9UE3vgNXtrAVMdYuQqIGCW5sTJk7WZYwX5uS8kUm3zHaSWWmNSInP1KT82nMdWn5fOHTba17d5nr/WilGEQNOvEFBZwuOUyqqr9Hyb+xf232us3wsYnMQTGrUk71h4G0FnDMxGsA2TtiDFkIIuK57ZsK4nTzTW7D/ll/c8oLIw/lDxSqEEA4zgbWuoQFkhTNrooSqPpZJaazFVad72zUwynu1FwkJQ+/gyUsuJ6Z6nX5UVU4wDzfeKOsNYD6IXRgJnbxRgEGd24wbDr8mQUdxp4MMcB6DEPBBbdWWHeEgZufxPVy1li3oY0VKrAFqo7jXFhCNtqdRyBdEsVh56PVPvG5Nd3e3OO64ewSddV84cPeKBblo5LtKO6xYixilY53JkKiWqgeQOe46ZhCwTqGnKaooAUSs8bDBtyeU9EIIW+GSvr6+LiIaOBS9fvS4XIAdZZ09vVJVWoqIggBAKKBEFDcYhHVFR7OQScdnFQk6+DtTJgO45rMwCA/63s0AYdCoe/a9oFZHmOxLBnADQDsOiyiiEIB0HFZRNIbq0nE4AyASEQEuwoBH+wYAGRdSM6uo3l0b1vrhmvZg2rPf2bbcxNujfXBNv813QYJqmdHP4jI8WmZMAmAeHYMLIAyhZJ6ViAhhWGsfmbiPWsf1xH2w4wlr3ycGDQDwoohcANKJUd2pkCLvUj9OWUmrBqcJOusbYf8db5+ZD/t/mnHdOaWqUpIgORYsOpsXTrnifLnj/K/vnQCxafhUyuU/Ts2minEjAFpK2TVnzpyTATyAiW9UaareMABcccUVQwCG8Pzz/JPAyCt3vfYVUvd/03Wd48sVpQSRNHu+zmSkqJaD/SM072uxLj8uYjPmsY60YmXk0SnTOkEkZDK0ZCInldb6LMP0k3ZS0ThwbUtPd3cc4XjKKb20cuVKNdnquru7BVatwim9K2nlyl412SF1d+u6/hzKuFbhlFNOOeR6DldfgFXo6RH6yKR4FOjruz/fvvmGmZmw7yQBvFGA/96RUlR9VkQQYIPPMUXtUxynWMUnplx4238yr5BE6ebMqiaPrF3beerSpVsd152RwjMbAXA8z1udz+cPyUnldHdD9PRA+3e/7gw4lbPCiorAQkAAEpoVBCF2LUJCkGItIIihlcrl2zKezv6h/Tz6ozF2ouo9r31nzgmvqFZUyNAO15B3ZiEEjabVJugYb4uyGZGtRu6W9gs++UFGj6AeUuVfXPgZ16HTIsWRZpAAxUeQWBMJCRaaoEaVfQVwIefkNHd8yj2P1hpXuaquufg81wnneQEAdoQQmjWTAAktoEDEpLSo5RxXTOzmhOM5HfdNXUZb43p61Mg9ly0pSO9sr8oaY5yb0p5piv8WxNCxypHLZmQo8+vyy+lJABi585KTCnlaGpT8MO5DrE9LpjjW2dBKEVN8+7Mg6UqplbOv7UL6mfEVYNWlH55a2fPoN4jVNAVoYghr+FiQIfZmCIB1DNUb5wQSDhQGSGtFIi4pmSlHj31qBlQwO5+jduG4KFc0h5GOiQ5mxBYVZzNCVIve7mjusddxNwSwWqcVvgljdsjzqpsduDOaGbPW5Hdd9/S1a9c6Qohosnq9AwBb7vhSNqz+7Oa2aYWFGZcSKKgY/V2zPi3CJAEOoMLMOXGwxn164O4PT9Xenz6Hdqcr79SgDpuwohEKBR0RRDuAgeC3AAOrwMVzVpxaoJGPQBBcQaO+dcuaFuKQNGYkftULdNv0J2PnSC/7v7nqFFHuu1uSRFvGWsUiYWTLMZ5TMAOS4HkRMlIen5RMwz971Q/ljNzpbZE2Fmu9VSsSu7ADCCDwAlD7tBNtHaWfX/At2eGek3edRHK8RJhBnYXKmkEdQGko+haAn2HNhRm6CH7pji3/2DYts1IXFeITCDSBj3U8K7zB9wxEihGxg4oPTb7WDJYm3BYmRkMLQZGbQybQ2Y90nfWNYV69Qk4i8lECiLRWf8Lo/VxptJKFS5YsOYaZn5qshuL09EB/dM3dKzPtuYWlQe0TWDJRwtFXw3ENCMAgUFQoCLdUVbdMvaT3t7x6RYaoNyiueeJthYLbVRrWPoid2LkoeDTswKIqBggkaNcRorov2rGv/aXXMt9BRODi7SMfRE5yqcwBEcsxiArqUSEGM1R7u8yE7Hyu49wbdvAdF2R7eu70P/SSve8r5DIol5UHgjM67/VxEbXIm6i9DZlIOJ/vWP6DJ7d86YIsrez1w3suX17IOy8sD+rAOIhMHQnMncbMTdTWTq6P3NemvOL7WwCg+svLX57LinPKAyquoz4kgDjJeyAynqNBHciOoz4JAHjo7HD/HdOnQO9/bzjiRkGgbYADmHQNvCQWxmGhY5lPNsqCR0E3YjI7C42iSqNoGAHEBEkGJGaCBpMSAm5hipOplviL7Rf9/Lt2R52sQqU11o/xw4yv1xMAJaV0Ozo6XoQ4tThNTomDQKSjf9RaKCIQBIiIDXzLxmXIxGAiEQcLMViGoRIyX/ii1S74jquzpMJ/CkJWIJaxn5FsyApxTETzL/5LA3Az7Ciiry5c3uOBgKG7336cFHh91WNFgiXTaDkdeypNDfE/gOA4cKqVoCiyM7/O3RB00Z1+6b7/NZfgv8Gr6gggh8ECwpYxNcLULmJ8TwpyKl7khe6srzJAx59Wjc+3+uGHpJQGqB+lgy0fez1NvfG8Ob6nVCY/7Sts3BTK9/7ZkWRD0GrjsJ5QZoo9rsZNywzO54SjmH5RePk3+rZ8aXGWenp03q28ta3gHuWFWoMo9kwTCCQSTmn7Txgw2ERzkIgD8gkECCKjFFkMuuYYIGIm0rFDGZoEUcYRor1duK6LUrma/Ujhwts/uHo1JK3snWxsexxxWak8prW2krXZvb0R4hN9L2mybU0s6cu3v+ryQg7nqAjIZ0kehD0ntkUiQGmCLJAsj/Bv2i+85UG+/kyXVvaGpTUr3tLW6R4fjoQoZBL7jgkPMQGOsT+GAM0M4QhZqaoDev7Z3+TuOwX1QFeC3R/OT3MK4ZCCFDa8ku3xP3DClxj3R8OZ4qBcdL7Tft73dvKXLsgCd/oo7ezOT8tOCYZCZF0aMyIaE/IWc6lSDKdDolzMfq3rld9+mlcvydDy+4Lwl68938n6F0QVRt7lzGgkATDqcB51HilmOB0uysPBj9uXf3cTAJTvfONLCnL4Mh0xCi4yZNQ1rvPEjfpEABKQWmuQW/ivOATgjGjg7tdN1f7j/4Y2Yeqp+aBrZyTZrJyEV2x0JmvXLdBBgXF2XkZ34bis0gwv0FFE1K/CzB0iP+eL7a/45hbuhqCVh+QkYgA4cGDL1s7OlwwIIaanVInguu75AD40acgyIvFEpMQFXsgKToYcFQESiIxd5ujY7lEqlmqSiTmUWTF16p/AGph2nAYehqbC76IwulCBQsVGgtqyxORoEkxQCgBIkhTEDoTDbR39087oGWIGoQdwsuJbkZ/pVYIp0GFt1qQx8iIADjEpAJKYVASoqiOitrm/i6XqnQGuAbTTdmNUpZ9qgvZtAlEFOHCgdCAgEzoOMSEiqLIUbdOOfiCuZ0UE9EDB7XNYXxQxB0BEgCZHSfiKSTqj7kHJxLEB6gA+uZzpXG91D5LO7kjkz/cCHTlCCShOgNmRMUkYiuSoQR0JV8MpTrnkZrP996p99/+rzkTtby9VippERkATsw41BDGYBJjYIakjRJKIR33lWgsphFaJJm3fA4aUBMVMTAwJo/ZIKViRIAnynby7Mzvtb5+hs95VAWrx9IfkFbUG6Mknv6wYlMvnw3Vtgqkx9whHUQTHcRBFETmOwwCE7/s2G8QhnaB6Th9+/qzu/x3ztHqF5O5u8X/7OKh2KKDV589LmBKRdNzdLXDKxtaZd8USJkrUw90CvZOpp1dTQotZvXqFXDEZitTVM/lxjdYzaRoDqJeovHqFfNa55M9LGKt6OEmXw7qYalGsLe0U6nkx9Pzz/PP88/zz/PP88/zz/PP88/zz/PP88/zz/4uH6n4DjWMZmn1vrXBatWoVAcCqVau4STDQYWszYdGnbe+gatA4MUCj9w6FzmjSh/oy3ALtaJJ9nUy5ljLeHcKcHVKZcTtfH8PcKCVNs3dserj6LMXm0gDdyImQSMvXkKZjzkod3J7NPMzJus3nEnG2W55oDOMQdsL3tdY2TEyMN65mtGvWNtHokVGt9ZgoQmYmKeWYbBCj5Rq3Y/psIcFUdGk2zlbHlJybBjwiTZ2NIEhzyD9Oy17Hb5O+ScZJ5JK0K5PH6bwlxBgCrF692sY169WrV8vOzmi28B16ZRW77QAbxD5TMvsu1af1iAPTREICj2FsQ4A4GrevL7/usd9N7ZgzrUpEwzAuzrqch7a9iZiURg/q1gg7hh6m3VoqvDR5FRO0a8og8QFkrRMCicdJsVhLNb5t29rcwoXLvcbCo1ZGNaAf6sYJjM1FOu440+bwtPOaKB8BwPr1d0/du3cws2DBkmEiCsZrI75/IOabJ554omP//qccKbs8Iqo2Gktqpt+3Z/cvpOMeBwCa9d5KpXrBggULqjbb2a5t247NTum4RWl2mLVbKRVvPva4xR9jZtnb24uVK1eq6tDQ4kxHxwe0Uq9UWs0FM+lMdiczrwXwZSLaZBmfmZ1KpXK773vHgLV2ncxA+5QpFxJRyea037rp8au6Zsz+Zwb5UojsX7ZueteZZy/9tf1+w4YNmYULF17lus6VWjqLl86+rEMI6Xuet00Aa6q+/xUiOmDz2Hue90GvWrlKa+0JQfaGi8SJWooIyG1/au+XgZO/Xhwe/qwf+pcD5EsSxMRETOxmMtVcPj8c+v6jKghuIqJHGjF+d3e36Onp0fetWTP35BedcZvrOvk4k4q2nEVaM6QgHV+bA2/Tpk3LhoeGPiYEvUorrRTrNlb6ZiL697Vr1zrLli1Tf/nLX6ZMaW+7jaSYRRBVIahteGTw3VWu9gUj/q1RFCkp4utkQcwEwZmsWyYS/b5fvWPr1r/caO6Wcogo2rdv17WC3ItB8IkhSQhNgrTjOJVcLl9USv05k8ncRER/sGV279hxmlvI3cQMbY+uas0kBLFWupbKDYyhDX9+4OLly68YMjcedmmt/5VZX8iMOVpr13GcgWq1+ohS6jtEtCZxO6JlZiqXy//gOM6bpJQnLFq0SApBlWq1uqFUKn2TiG6dVELXKAp3JO75OcDM7cltZ2Rk/5LkRUDDw4M3mu9dAAjD8FKlosEGN9fZ6/xKpVLpLTVGY84wc3/ilRFmnpqsc/fu/n9P1vH73z94qe0TM89QSj3Q5ArBrcz+KVYi+b5/bYo7lHj79r98wrSzmlNcUxgEwQcS0nIM0wPAAw/ce0wURTpF0wEzdw4PD59df++S53lLbP3Dw4OfGnMBVej/gbtZMPPL0owviqL79+zZNsfWVyyO3MbpCn7Ujm1kZGRpqiIqGtq0fv0MAKhUKscopZ6Y8CrBMPykpaX5yTPzhP0rlUrdjejf7BEqUp4efap2i+vtjVOUPvzweu17XgAg1FrrKIjs+efI94unOo5zsxCyE7UjzmO28kAI0dbW1va9MAyXm9UrAJQSbXr1278kqur4ZoGq1lpHvt2dV7HW+odCiHMS7aFObfGEEIuVkj+AOV391NatdoyBqbfhc8wxCwtGp/Xt+41UIq11JIQg13W/MLhv33IjneTBAsXRSik71on0TxdAx9SpUx+Kougm81kVgMxms58xl0AsLhTarzFXEQVa68rwcPGt1BNf3GDGpcYZnwIQSCmXzpix4Ouo5ZFhb6JxGnVEQ8pPeaXShfGYImHbwgRRjgRqO/HMMwUACCG+IYQ4CfHVP5aGlo9CAIHjOJ+oVCqvICJNRFpr/VEAlybLYPTsvQYQ5PP57qGhoTMN/VMzvgNzv4nlt6GhIdcYoPYWagej19cItmlSiDgMw0+YCfMBZLXWfxBCfEkFQQQp/1FKucx01GXm/77++uvPMoQSiTYP6myktTTfx+/J+IRXsfj+Kzo6xKsNwzsABpVSH5NS3qeUOlVK+WUAswFASnm6UuoKAD8mKZy69m4BsDVhLzCATLlcXmfGad+TURSxX63+T1tHxwGt9RQAVwohjjZ9cDumTXs3gLUTwBxCCCGYGUqp3VLKH9Tp0E4URV5/f3/J0PvjAC4BUDBMd1kQBGdLSe8UwmkD4AHIaa0/M2PGjI2WCYQQQmuthBAiDMONUspeIYTred7iTCazwqTRUEKIiwGcCGATAEsXCQADAwNf3L9/78CCBcdOyWTc1wkhj7PjdPP5dwFYk8vlYMrE12l61c25XP5WU4ddOEIIUQIwuGnTpoWO47zSjCUD4IEwDD/iuu6+MAwvdl33WkurfD5/NYBfr169Oh9F0ZsymYw2/PUkgPcD2BYEwemO43xVCDFVCIFCofBuAFehlSuVfN9/MrFj7GxgYM0z1xtGzMx79+79gdnmZkZRNGivjGTm/sHBwc6EgZsJw3BTYvvmPXv2LDV1PpVocz8zdybVm107d9or7z1m5gcf/M0VRsr8xLTlme36HWMla/R2pdQQM29QSt0bhuFrAeDxxx//bLI+Zj6niVH5HbtLh2Hor1mzZm7iu1cnx8TMf2xQXpht/WhWqpRQR+5r0q4EgMDzPpxoQ0dRtI2Zi2YOdBRFm832b6/ifGldn34wRsyH4U3mc5+ZeefOvisAYHho6JbE9ZUhM8+ubdFBcHbdxc8bTFtGvVEBM/OuXTtvmGhMfX19r9BaJ/v2j3VztpqZNzHzvcy8KtYuHp7n+35SZf5KHZ3+xff9B8N4XH/fqorjJI8FMnMHM3/ESG5hVuc8AKS1ZiEErCGYz+dfIKXstJLc9/17pk2bNsTMWYM8eJVS6SbHcVYZqeDMmjXrpUiTvkGMRZCEENbCf6Epm9Fa+0EQ3J00ZBzH+c7VV19943XXXefXKyTJ/4Vh+CJmHjSSJwJAQ0ND5c7OzmeIKEz2j5lpwaxZmUTZYdd1kzh0ZTwkIZ/PjxmnUnrK/ffee6KPwFl09CKePnculUolmjNnTh8RjQDQzCx27Njx5fnz518lhFiM+IjcsYltncIwvNpxnCozZ8bdwZP0c5wDSXQmmy1YjKyeUXI1HdHz7DhtrkKvjqIkBCCEM33Lli2LiCh39NFH62w2a1G+PiIqlsvlPq1VJKVDsVajPxWG4VGO49wBYBMRrazv/Lp16wZPPfXUEoAO0/7blFIZz/NuA/BHIvo8gM/XIUWpjVnHGntGl+oA8JlGQkgIEcNXKk6vsWvXroVHH3201Rdd13W3m7rUunXrwMy0p7//yXxb7WpU8jxvZgOVhhpx/RiFlxyFOP3DzPb29riuarV43f/8x8h55y3NPfNM39ey2VxbDJFy1P3v/y6VUu0MvW7OnHnXEkmZrFgI8QWM3ogdAsjmcrmfE9EVjRwZmSlTXrJl48a5Rx177AIhxL8anVQJIVyziGHqisZxegEAO477grOWLn0EYCGlAyEE5/N5B8B5iBPGCABYsGBBNQzD9wshfmoYWJsfJ4qiG/L5/C/NrqAaOY201l19fX2nzpkzJwelzgTwpkR5XSqVNscLdSzRBwb2nb158+Y58+bNW+S67vsS9osTRepBs+gd13WtisPTp08/v6tr2qPMkGaRWDXjTAAbTz755O1hGN4E4C3GxusSQnwMwMcA9DPzY9Vq9Qf5fP5HppwkouoHP/jB7wD4hJmfnBDiqkKhcJXWesD3/ceI+XY/DL/f0dGxt1Xo0uFRQpG55EABByWOl+Z7mOP36OrqmlYnjf0k3k5EvHXr1nB2YjI8z8uN492rY3w9xlM8XB5mZnajKKpJMCFl8PDDf6kuWPDCaaeeOvON2WzObVB3AODaE088cUx9UkoXoynE7O9Mg4XIjuM4ixcvXl1vywohcr7v781ms/89gQ9gjFdVxk++wXvJtjUzi4cffviXZ5xxxl4hxFEYTY/hO46ziplFb28vVqxYUd9fa3u9at68eY9JKQmju5IPIEtEdx1zzDFPmDmKzNxDCCG6umb+uKtr5kHjVEod0Fp/AbF0S94fRTEtpTue19YszmsAzARwQR34MA/AvHw+f4HW+u+FEK8DUDFq22e01guFEG+u609XJpNZBmCZdN33MPPlRLShFejyoIyxURQJpRSUUvY3G0k/xkGye/fu4tjtLupIOi2Ymdrb823JbTWXywVGWvBEruooisZ8N3v2bAHA11p5ifoz5567JJMLw/pbxpVBXxSAcmwAF+vUDBUYdKSqtS4B8IUQlRSu+BpiEUXRo5s2bbqMiHZh4qNrNBb40VWDklUBlAwz8ljwivQLXvCCjxuGjxJISjYMw24i0gmGb9hfKWX9DpoFsLNcLl+dwllmx8kA1pdKpQvy+fz2urasAysyKp79qQIoB0FghZ8iokEiuhDAhVrrWwHsrNvOfSHEqwGsMnRURFSVUr4lDMNztNbfU0ptM57iJDJ4nNb6W9a2Sa/TG5eyEIK01vv6+/svrFarZcfRThhSePTRRx/b1tZ2O0aT4ysAOOqoOTvMLEohBJjpVCPpxbJlywQRRb5fPXGMmuK624zxXE3oxa5BihyjbkVDQ0PZJMMUClOYiLRSagTAdACczWY7/+mfVnX99re9+/yq93lm5IlIuK77T0IIizgJAGhra0vkhIJTKpWunjp16l0GvVAAKJPJlK0zqwET7QTQZXReZRjzM6effvpDiTJNHZRaq0eFkFfUMasAsC8xDxEzL9Fafwijt3TYMALtuu7bS6XSzUT0C6PTqwbqVAXAfq11VgihlVIDURTdl81mPzt16tQdBjCoX6Sstd4jhOgyc6K01kJr/bHOzs71zJwjIi9BGwXAHRoauKOzs+t9SfTG8zzs27dvjxFOUwGcpJQ6HsCAlPIKZu6qVqsnO45znuu67zW0VUqp169du/bjAGSpVDredd1TXdftJ6K3PvXUU1Nnz569kJmXZ7PZa1zXXWDQqJccOHDghBkzZmxMLe1933sq4XDZVb9qmHmhsbwjZuYDB/Z/3yATC5RSZYOmKGY1NDQ0tDhRrlMptc18Hyql1MDAwAuMlLzLfO4zM3ued0Vdm/ckkYOBgYEXGgn90yR6EwRBd7JcqVS6KIlSMPMPza70Xy2iN98e9edEavPmzccx88VJREUptYOZu4wjhRqhN8y8gJnLCQdMKvTG9/11toiZl28z86BSSjGziqKor6+vr8u+3wC9uZWZc8w8zTgbkzuwsOWGhoZuTtBZV6vVRb7vr6ir6/E6pOic5PcDA/uvn9j5Ga0e9XGFlZGRkRl1u+7/JOgzfMcdd2SZ+V8N4sNKqcH1xsmVQJbenZznxx9/fKkNiUlpyI4SxODTeWYu28AtgxeLUaLFC6lQKPQx8y8BvCY2NsTU9vb2uw28FCil3mlQhwBARil177Rp0zYAQBQE98p8/tUJvfn6IAhO9CuVvxQ6OlYAsLiu0FpvmjZt2uZ4oRV729unXmHVMinlx6rValsul/tNtVw+OZPLfTRhk0Dr2OjevbufZ8+eXTNkfd+/mpnPt/WYvCvuvn27fjVnzlH31DmiuFjcnyE68RdRFK2RUl5otuOjtNb/LqV8/zhGZaOIw+OY+ZMNIlwZwFeJaNfIyNB7MpnMuRYfj6LoKdd138nMZSHEewH4UsqjZ82a+QUiets4cTDaSGWvbkHxeI40ADqXyxER9YZh+DvHcV5q+nCqUuo9juNca1RTShisKBTa/4aZe6wBa2w/qZTyHMf5D9/3HygUCiu01hUpnUI2m11TqVT+J5/P7/d9/yQhxJV2hyCi4YsuusgPw/Bhx3EAoCqEmHraaafdHQTB11zX7QcwV2v9PrtLKqWijo6OfmD0noWmj+d5T8aSmpVSqn/Pnj1jwhA2b378ZN/3Q7Oy1YF9+26wOnuxWHyBUiqokwz17nUOw7Dq+/5pJgyBdu/ePTsIgoEJyoVWyvu+/ybbny996UvZIAj+mFjl47n4fTOmG41E+982csB83vDZunWzdYXfYN4LwjAMnnzyyVOZmQ4cOHCq6a+lh+d53pJ6nLhO0hdNXVETz/2xIyMjM5RSg6Z+39DuUgDYu3fvXKXUflOPx6y5XC5fadp5mWnDM79vMbR2LM0b7ShDAwM323GanyXMTEEQnJuYm1Apta9UKs01UvZlifGoCcIKgvvvv7+DmduVUn11O3Cj+eIwDFdZ+iml1qQpUyoWV7eK0wujp1q9MW8T4I+GITwsBJFj9DwBR1j1x+no6Hg8DMOVSqkDCRQkqVO5Wuv+AwcOXJbNZh+zFv+cOXP2KKVeD2AfxiZi5wTOTNVq9ePZbPaHNhLwmmuu8Qd37VoRRdEmg3iMQU2MAftr852wdU+dOtU1XkIXE9xXJISoJvBqAcB1HMedPXs2ExFPnz59Q7FY/Ibpnwsg6zjO9Rs2bMhMQOO89e42ET6ira3wLSFEp6k/A+BW13V/zsyZWbNm7QqC4KOmnixAKBQK33rqqadmJ/wqWfvbRkqaSMXGce1E2QSdXBvCm8lk7gvD8MfmM0cIMSOfz3/V9jMxHjGBqlYaGRnJEVFp586drwuCYFsdSjUGvfI8r/eWW275tJ3rYrH4d0qpu+rKJMeRCYLg/rb29ncnI3ZTqTdCiN8DOM7AQfuiKNLJreKii17jCyn+aPFsItps1TETOXnr0NDQ421tbe8holeFYXCs7wfVtra2HYC+x3EyX5kzZ86OZHixMTjuHhwcPLtQKLxLCHFeFEXHKKWQyWT2CSE2SCm/VigU1iaNE4PHPjU8/MzL8vlZ75FSXFqpVI7Xmv18Pv9EEASfaWtr24j4buNcpVLZDAAH9u3rmz5z5mNmu3cSC4USCES+q6trv/n8KQCPxYiR5uHh4RHb/q9//etPLV16zoukdLIAQill5wknnHAWET2Y6Csb1Kja1tb2oBCizTqWEoubEgt8OJfL/Q2AYwH83qoKIyMjH7G+D8MM31RKvVpKuRhaVyFE+7x5867YvXv3XTNnznxUSumZRbahCQplkbgtAI5KLJpayG5x//5VYtq0RTJ2cbAQ4rhyuXyUEKIfwKNG9akPSbfjkwAGAfhmzv7w2GOP/c3ixYv/IZPJnK9UtMBx3ILW+oDjODs8z7spn89/Oxm23NnZOQjgwpGRkXcUCoXX+76/SAgxXUpZlFJuZ+Zbbrzx0199+9t7vFZx+v8PZG7uSNucIU4AAAAASUVORK5CYII=';
+// ---- the made-up warehouse. Every customer, person, number and email here is invented. ----
+const NOW = 9 * 60 + 40;                       // the prototype's clock: Monday 12/14/2026, 9:40 AM
+const WORKERS = ['Rosa', 'Nina', 'Luis', 'Maria', 'Omar', 'Tess', 'Jon', 'Dev'];
+const BASE_FULL = { 0: 62, 1: 38, 2: 81, 3: 24, 4: 45, 7: 30, 8: 18, 9: 12, 10: 0, 14: 8 };
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dayInfo = d => {
+  const dt = new Date(2026, 11, 14 + d), dow = dt.getDay(), md = `${dt.getMonth() + 1}/${String(dt.getDate()).padStart(2, '0')}`;
+  return { d, dow, md, name: DOW[dow], closed: dow === 0 || dow === 6 || md === '12/25', half: md === '12/24' };
+};
+const DAYS = Array.from({ length: 15 }, (_, d) => dayInfo(d));
+
+function seed() {
+  const J = {}, X = {};
+  const xd = (id, cust, more = {}) => (X[id] = X[id] || { id, cust, active: true, src: id.startsWith('XQ') ? 'quote' : id.startsWith('XE') ? 'email' : 'hand', freight: '', asked: '', flags: [], requests: [], log: [], storage: 'Free through the day after it arrives, then $1.50 a pallet a day', ...more });
+  // job(number, customer, day, start, minutes, door, people, status, units, more)
+  const job = (id, cust, day, start, dur, door, workers, status, units, more = {}) => {
+    const x = id.replace(/-(IN|OUT)$/, ''), dir = id.endsWith('-IN') ? 'in' : 'out';
+    xd(x, cust); if (!X[x].freight) X[x].freight = units;
+    J[id] = { id, x, dir, cust, day, start, dur, door, workers: workers ? workers.split(',') : [], status, units, fixed: false, tent: false, ...more };
+  };
+  // ---- today, on the floor ----
+  job('XQ-00741-IN', 'Front Range Foods', 0, 480, 90, 4, 'Rosa,Nina', 'working', '22 pallets, one 40HC', { fixed: true });
+  job('XM-01012-OUT', 'Bright Lighting', 0, 600, 60, 2, 'Rosa', 'assigned', '14 pallets');
+  job('XQ-00736-IN', 'High Country Stone', 0, 750, 75, 4, 'Rosa,Tess', 'assigned', '9 crates', { fixed: true });
+  job('XQ-00698-OUT', 'High Country Stone', 0, 615, 45, 6, 'Nina,Maria', 'assigned', '11 crates');
+  job('XM-01015-IN', 'Mesa Solar', 0, 780, 90, 1, 'Nina', 'assigned', '6 bundles');
+  job('XQ-00722-IN', 'Acme Fixtures', 0, 390, 70, 5, 'Luis,Maria', 'done', '16 pallets');
+  job('XQ-00745-IN', 'Summit Cabinets', 0, 480, 90, 5, 'Luis,Tess', 'long', '12 pallets');
+  job('XM-01009-OUT', 'Acme Fixtures', 0, 660, 45, 3, 'Luis', 'assigned', '6 pallets');
+  job('XM-01008-OUT', 'Acme Fixtures', 0, 465, 30, 5, 'Maria', 'done', '4 pallets');
+  job('XQ-00750-IN', 'Bright Lighting', 0, 540, 60, 2, 'Maria', 'working', '8 pallets');
+  job('XM-01003-OUT', 'Plains Pipe Supply', 0, 420, 60, 3, 'Omar', 'done', '5 bundles');
+  job('XQ-00739-OUT', 'Front Range Foods', 0, 510, 45, 6, 'Omar', 'paused', '10 pallets');
+  job('XQ-00752-IN', 'Rocky Mountain Tile', 0, 690, 120, 1, 'Omar', 'assigned', 'one 40HC', { fixed: true });
+  job('XM-01011-IN', 'Plains Pipe Supply', 0, 630, 60, 3, 'Jon', 'assigned', '7 bundles');
+  job('XQ-00755-OUT', 'Summit Cabinets', 0, 810, 60, 2, 'Jon', 'assigned', '9 pallets');
+  job('XQ-00701-OUT', 'High Country Stone', 0, 420, 90, 6, 'Dev', 'done', '12 crates');
+  job('XQ-00748-IN', 'Mesa Solar', 0, 555, 90, 1, 'Dev', 'working', '10 crates');
+  job('XQ-00760-OUT', 'Bright Lighting', 0, 840, 60, 2, 'Dev', 'assigned', '8 pallets', { fixed: true });
+  // ---- today, nobody assigned yet ----
+  job('XQ-00744-OUT', 'Acme Fixtures', 0, 585, 30, 3, '', 'open', '8 pallets', { driver: true });
+  job('XQ-00757-IN', 'Plains Pipe Supply', 0, 810, 75, 5, '', 'open', '22 pallets');
+  job('XM-01016-OUT', 'Mesa Solar', 0, 840, 40, 3, '', 'open', '6 bundles', { fixed: true });
+  job('XQ-00761-IN', 'Rocky Mountain Tile', 0, 900, 120, 1, '', 'open', 'one 40HC');
+  // ---- the next two weeks ----
+  job('XQ-00764-IN', 'Front Range Foods', 1, 480, 90, 4, '', 'open', 'one 40HC');
+  job('XM-01020-OUT', 'Acme Fixtures', 1, 630, 45, 2, '', 'open', '6 pallets');
+  job('XQ-00736-OUT', 'High Country Stone', 1, 780, 45, 3, '', 'open', '9 crates', { tent: true });
+  job('XQ-00745-OUT', 'Summit Cabinets', 2, 420, 60, 5, '', 'open', '12 pallets');
+  job('XQ-00759-IN', 'Bright Lighting', 2, 510, 120, 1, '', 'open', 'one 40HC');
+  job('XM-01021-IN', 'Mesa Solar', 2, 540, 60, 2, '', 'open', '10 crates');
+  job('XQ-00741-OUT', 'Front Range Foods', 2, 870, 75, 4, '', 'open', '22 pallets');
+  job('XM-01022-IN', 'Plains Pipe Supply', 3, 540, 45, 3, '', 'open', '5 bundles');
+  job('XQ-00731-OUT', 'High Country Stone', 3, 780, 45, 6, '', 'open', '9 crates');
+  job('XQ-00768-IN', 'Acme Fixtures', 4, 450, 75, 5, '', 'open', '16 pallets');
+  job('XM-01015-OUT', 'Mesa Solar', 4, 660, 40, 1, '', 'open', '6 bundles');
+  job('XQ-00769-IN', 'Summit Cabinets', 4, 840, 120, 1, '', 'open', 'one 40HC', { tent: true });
+  job('XM-01023-IN', 'Mesa Solar', 7, 480, 60, 2, '', 'open', '3 machines');
+  job('XQ-00750-OUT', 'Bright Lighting', 7, 720, 45, 2, '', 'open', '8 pallets');
+  job('XQ-00770-IN', 'Rocky Mountain Tile', 8, 600, 120, 1, '', 'open', 'one 40HC');
+  job('XQ-00768-OUT', 'Acme Fixtures', 9, 540, 60, 5, '', 'open', '16 pallets', { tent: true });
+  job('XQ-00771-IN', 'Front Range Foods', 14, 480, 90, 4, '', 'open', '22 pallets');
+  // ---- active, with a move that has no day yet ----
+  job('XQ-00763-IN', 'Front Range Foods', null, null, 90, null, '', 'open', '22 pallets, one 40HC');
+  job('XQ-00733-OUT', 'Rocky Mountain Tile', null, null, 75, null, '', 'open', '18 pallets');
+  job('XE-00012-IN', 'Summit Cabinets', null, null, 120, null, '', 'open', '140 cartons, floor loaded');
+  job('XM-01017-IN', 'Mesa Solar', null, null, 60, null, '', 'open', '3 machines on skids');
+  // Every crossdock has both of its work orders from the day it went active: fill in the other half.
+  for (const x of Object.values(X)) {
+    const i = `${x.id}-IN`, o = `${x.id}-OUT`;
+    if (!J[i]) J[i] = { id: i, x: x.id, dir: 'in', cust: x.cust, day: -4, start: 540, dur: 60, door: 2, workers: ['Luis'], status: 'done', units: J[o].units, fixed: false, tent: false };
+    if (!J[o]) J[o] = { id: o, x: x.id, dir: 'out', cust: x.cust, day: null, start: null, dur: 60, door: null, workers: [], status: 'open', units: J[i].units, fixed: false, tent: false };
+  }
+  // An outbound that follows a later inbound waits quietly; only these four are really waiting on a day.
+  for (const j of Object.values(J)) if (j.dir === 'out' && j.day == null && J[`${j.x}-IN`].status !== 'done') j.later = true;
+  Object.assign(X['XQ-00763'], { asked: 'Wants 12/15, morning', askDay: 1, askTime: 480, lastFree: 2, quote: 'HE-2026-AM-00763', po: 'PO 88213, container TCLU 482915 0',
+    flags: [['warn', 'Container last free day 12/16', 'After that the steamship line charges the customer per day.']],
+    requests: [{ t: 'Photo of the container seal before it is opened', q: 'Please send a photo of the seal before you open the doors', tag: 'Photo required', who: 'Warehouse', ic: 'camera' }],
+    log: [['mail', 'Order email read: 1 request and 6 fields found', '12/11, 4:05 PM, confirmed by Nina'], ['file', 'Quote HE-2026-AM-00763 sent', '12/08, 10:20 AM, Quote App']] });
+  Object.assign(X['XQ-00733'], { asked: 'Carrier asked for 12/16, 1 PM', askDay: 2, askTime: 780, quote: 'HE-2026-BL-00733', po: 'PO RMT-5521',
+    storage: 'Free storage ended 12/10. $1.50 a pallet a day since.',
+    flags: [['err', 'Free storage ended 12/10', '18 pallets have been on the floor since 12/09.'], ['info', 'The customer sent the release this morning', 'Carrier is Lone Peak Freight, asking for Wednesday 12/16 at 1 PM. The email was read and filed here because this crossdock is active.']],
+    requests: [{ t: 'Shrink wrap every pallet before loading', q: 'Please re-wrap all pallets before they ship', tag: 'Step on the outbound work', who: 'Warehouse', ic: 'box' }],
+    log: [['mail', 'Release received from the customer', 'Today, 8:12 AM, Warehouse@ list, read and filed by the app'], ['inb', 'Received 18 pallets, Door 2', '12/09, 10:40 AM, Luis and Omar']] });
+  J['XQ-00733-IN'].day = -5;
+  Object.assign(X['XE-00012'], { asked: 'No date given', po: 'PO SC-20388',
+    flags: [['warn', 'No warehouse rates yet', 'This came in by email with no quote. It cannot be closed out until rates are on it.']],
+    log: [['mail', 'Order email read: 0 requests and 5 fields found', '12/12, 9:15 AM, confirmed by Nina']] });
+  Object.assign(X['XM-01017'], { asked: 'Week of 12/21', askDay: 7, askTime: 540, po: 'PO MS-7741', log: [['user', 'Made by hand from a phone call', '12/12, 2:30 PM, by Nina']] });
+  Object.assign(X['XQ-00722'], { asked: 'Release not received yet', quote: 'HE-2026-AM-00722', flags: [['mute', 'Waiting on the customer', 'The outbound cannot be scheduled until Acme sends the release.']],
+    log: [['inb', 'Received 16 pallets, Door 5', 'Today, 7:40 AM, Luis and Maria'], ['file', 'Quote HE-2026-AM-00722 sent', '12/07, 3:10 PM, Quote App']] });
+  Object.assign(X['XQ-00741'], { quote: 'HE-2026-AM-00741', po: 'PO 88190, container TCLU 771204 3',
+    requests: [{ t: 'Two labels on every pallet, opposite sides, upper right corner', q: 'Make sure you put two labels on each pallet on opposite sides in the upper right corner', tag: 'Label step', who: 'Warehouse', ic: 'tag' },
+      { t: 'A photo of every unit as it comes off the truck', q: 'Take pictures of every unit that comes off the truck', tag: 'Photo required', who: 'Warehouse', ic: 'camera' },
+      { t: 'Tell the customer if any pallet is missing the product label', q: 'Let me know if any of the pallets are missing our product labels', tag: 'Check, then tell the customer', who: 'Warehouse, then coordinator', ic: 'bell' }],
+    log: [['inb', 'Receiving started, Door 4', 'Today, 8:02 AM, Rosa and Nina'], ['calendar', 'Inbound scheduled for Mon 12/14, 8:00 AM, Door 4', '12/11, 3:10 PM, by Nina'], ['mail', 'Order email read: 3 requests and 6 fields found', '12/10, 4:05 PM, confirmed by Nina'], ['file', 'Quote HE-2026-AM-00741 sent', '12/08, 10:20 AM, Quote App']] });
+  X['XQ-00744'].flags = [['err', 'The driver is here', 'Checked in at 9:31 AM. Nobody is assigned to load yet.']];
+  X['XQ-00745'].flags = [['warn', 'Receiving is running long', 'Planned 1h 30m, now at 1h 40m. The pallets were not wrapped.']];
+
+  // ---- Incoming: not active. The app has filed these and read nothing yet. ----
+  const I = [
+    { id: 'in1', kind: 'email', cust: 'Plains Pipe Supply', from: 'Kira Olsen', via: 'Crossdock@ list', when: '12 min ago', subject: 'Inbound container next week, 140 cartons', att: ['packing-list.pdf'], newId: 'XE-00013',
+      body: ['Hi team, we have an inbound container next week, ', ['140 cartons floor loaded'], ', PO ', ['PP-20417'], '. ', ['Make sure you put two labels on each pallet on opposite sides in the upper right corner'], ' once it is palletized. Please ', ['take pictures of every unit that comes off the truck'], ' and ', ['let me know if any of the pallets are missing our product labels'], '. Pickup will be arranged after the holidays. Thanks, Kira'],
+      read: { freight: '140 cartons, floor loaded', asked: 'Week of 12/21', askDay: 7, askTime: 540, po: 'PO PP-20417',
+        fields: [['Customer', 'Plains Pipe Supply', 'Sender, plainspipe.example'], ['Freight', '140 cartons, floor loaded', 'Email and packing list p.1'], ['PO', 'PP-20417', 'Email'], ['Inbound day', 'Week of 12/21', '"next week": not a date', 1], ['Outbound', 'After 12/28', '"after the holidays"', 1], ['Rates', 'None found', 'No quote for this customer', 1]],
+        requests: [{ t: 'Two labels on every pallet, opposite sides, upper right corner', q: 'Make sure you put two labels on each pallet on opposite sides in the upper right corner', tag: 'Label step', who: 'Warehouse', ic: 'tag' },
+          { t: 'A photo of every unit as it comes off the truck', q: 'take pictures of every unit that comes off the truck', tag: 'Photo required', who: 'Warehouse', ic: 'camera' },
+          { t: 'Tell the customer if any pallet is missing the product label', q: 'let me know if any of the pallets are missing our product labels', tag: 'Check, then tell the customer', who: 'Warehouse, then coordinator', ic: 'bell' }],
+        flags: [['warn', 'No warehouse rates yet', 'This came in by email with no quote. It cannot be closed out until rates are on it.']] } },
+    { id: 'in2', kind: 'fwd', cust: 'High Country Stone', from: 'Forwarded by Nina', via: 'sent in by a person', when: '40 min ago', subject: 'Fwd: can you hold 9 crates until the 17th and reload?', att: [], newId: 'XE-00014',
+      body: ['Fwd from Marco at High Country Stone: we have ', ['9 crates'], ' coming off a flatbed ', ['Tuesday'], ' that need to sit until ', ['the 17th'], ' and then reload onto our own truck. ', ['Crates must stay upright, do not stack'], '. Can you do it?'],
+      read: { freight: '9 crates', asked: 'In Tue 12/15, out Thu 12/17', askDay: 1, askTime: 600, po: '',
+        fields: [['Customer', 'High Country Stone', 'Named in the email'], ['Freight', '9 crates, off a flatbed', 'Email'], ['Inbound day', 'Tue 12/15', '"Tuesday"'], ['Outbound', 'Thu 12/17', '"the 17th"'], ['Rates', 'Quote HE-2026-BL-00758', 'Open quote for this customer']],
+        requests: [{ t: 'Crates stay upright and are never stacked', q: 'Crates must stay upright, do not stack', tag: 'Handling note on both work orders', who: 'Warehouse', ic: 'alert' }], flags: [] } },
+    { id: 'in3', kind: 'quote', cust: 'Bright Lighting', from: 'Quote App', via: 'HE-2026-AM-00766', when: 'today 8:05 AM', subject: 'Transload $450.00 a trailer, storage $1.50 a pallet a day', att: [], newId: 'XQ-00766',
+      read: { freight: '14 pallets', asked: 'No date yet', po: '', fields: [['Customer', 'Bright Lighting', 'The quote'], ['Freight', '14 pallets, one trailer', 'The quote'], ['Rates', 'Transload $450.00 a trailer, storage $1.50 a pallet a day', 'The quote'], ['Inbound day', 'Not given', 'A quote has no date', 1]], requests: [], flags: [] } },
+    { id: 'in4', kind: 'quote', cust: 'Mesa Solar', from: 'Quote App', via: 'HE-2026-BL-00772', when: '12/11', subject: 'Transload $385.00 a trailer, storage $2.00 a skid a day', att: [], newId: 'XQ-00772',
+      read: { freight: '4 skids', asked: 'No date yet', po: '', fields: [['Customer', 'Mesa Solar', 'The quote'], ['Freight', '4 skids', 'The quote'], ['Rates', 'Transload $385.00 a trailer, storage $2.00 a skid a day', 'The quote'], ['Inbound day', 'Not given', 'A quote has no date', 1]], requests: [], flags: [] } },
+    { id: 'in5', kind: 'email', cust: 'Acme Fixtures', from: 'Jordan Reyes', via: 'Quotes@ list', when: '12/11', subject: 'Do you have room for 12 pallets in January?', att: [], newId: 'XE-00015',
+      body: ['Do you have room for ', ['12 pallets'], ' the ', ['second week of January'], '? They would come in on one truck and leave on two. No rush on an answer.'],
+      read: { freight: '12 pallets', asked: 'Second week of January', po: '', fields: [['Customer', 'Acme Fixtures', 'Sender, acmefixtures.example'], ['Freight', '12 pallets', 'Email'], ['Inbound day', 'Second week of January', 'Not a date', 1], ['Rates', 'None found', 'A question, no quote yet', 1]], requests: [], flags: [['warn', 'No warehouse rates yet', 'Quote it in the Quote App first.']] } },
+  ];
+  return { J, X, I, closed: [] };
+}
+
+// ---- small helpers ----
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const P = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>', truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+  right: '<path d="m9 18 6-6-6-6"/>', left: '<path d="m15 18-6-6 6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
+  inb: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', out: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>',
+  tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', dollar: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>', forward: '<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>', board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>', lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+};
+const ic = (n, s = 16) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const chip = (text, kind = '', icon = '') => `<span class="chip ${kind}">${icon ? ic(icon, 12) : ''}${esc(text)}</span>`;
+const t12 = (m, long) => { const h = Math.floor(m / 60), mm = m % 60, pm = h >= 12, h12 = ((h + 11) % 12) + 1; return long ? `${h12}:${String(mm).padStart(2, '0')} ${pm ? 'PM' : 'AM'}` : `${h12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${pm ? 'p' : 'a'}`; };
+const dur = m => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}` : `${m}m`);
+const dayShort = d => { const i = dayInfo(d); return `${i.name} ${i.md}`; };
+const dayLabel = d => (d === 0 ? `Today, ${dayShort(0)}` : d === 1 ? `Tomorrow, ${dayShort(1)}` : dayShort(d));
+const OPEN_DAYS = DAYS.filter(d => !d.closed).map(d => d.d);
+
+// ---- state ----
+let D = seed();
+const S = { look: 2, board: 'B', tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, flash: null, extra: {} };
+try { const k = JSON.parse(localStorage.getItem('wm-proto') || '{}'); if ([1, 2, 3].includes(k.look)) S.look = k.look; if ('ABC'.includes(k.board || '?')) S.board = k.board; } catch { /* no storage: start with the defaults */ }
+const remember = () => { try { localStorage.setItem('wm-proto', JSON.stringify({ look: S.look, board: S.board })); } catch { /* fine */ } };
+
+// ---- what the data means ----
+const jobs = () => Object.values(D.J);
+const jin = x => D.J[`${x.id}-IN`], jout = x => D.J[`${x.id}-OUT`];
+const nextJob = x => (jin(x).status !== 'done' ? jin(x) : jout(x));
+const stage = x => { const i = jin(x), o = jout(x); if (i.status !== 'done') return i.day == null ? 'unscheduled' : 'scheduled'; if (o.status === 'done') return 'closeout'; if (o.day == null) return 'unscheduled'; return o.day === 0 ? 'loading' : 'floor'; };
+const STAGES = [['incoming', 'Incoming'], ['unscheduled', 'Unscheduled'], ['scheduled', 'Scheduled'], ['floor', 'On the floor'], ['loading', 'Loading'], ['closeout', 'Close-out']];
+const STAGE_NOTE = { incoming: 'Everything that might be a crossdock, from every source. Filed, not read: the app reads an email only when you make it active.', unscheduled: 'Active, with a move that has no day yet. Its work orders already exist, so details can be added now.', scheduled: 'The inbound has a day. It is on the Calendar and on that day\'s Work board.', floor: 'Received and waiting for the day it leaves.', loading: 'Leaving today.', closeout: 'Shipped. Waiting for close-out.' };
+const inStage = s => Object.values(D.X).filter(x => stage(x) === s).sort((a, b) => ((nextJob(a).day ?? 99) - (nextJob(b).day ?? 99)) || ((nextJob(a).start ?? 0) - (nextJob(b).start ?? 0)));
+const count = s => (s === 'incoming' ? D.I.length : inStage(s).length);
+const full = d => Math.max(0, Math.min(100, (BASE_FULL[d] ?? 0) + (S.extra[d] || 0)));
+const pct = j => Math.round(j.dur * 2 / (64 * 60) * 100);
+const moveDay = (j, d) => { if (j.day != null && j.day >= 0) S.extra[j.day] = (S.extra[j.day] || 0) - pct(j); if (d != null) S.extra[d] = (S.extra[d] || 0) + pct(j); j.day = d; };
+const dayJobs = d => jobs().filter(j => j.day === d).sort((a, b) => a.start - b.start);
+const workerJobs = (w, d) => dayJobs(d).filter(j => j.workers.includes(w));
+const unassigned = d => dayJobs(d).filter(j => !j.workers.length && j.status !== 'done');
+const endOf = j => j.start + (j.status === 'long' ? Math.max(j.dur, NOW + 30 - j.start) : ['working', 'paused'].includes(j.status) ? Math.max(j.dur, NOW + 15 - j.start) : j.dur);
+function firstGap(w, day, len, from) {
+  let t = from;
+  for (const j of workerJobs(w, day).filter(j => j.status !== 'done')) { if (t + len <= j.start) break; if (endOf(j) > t) t = endOf(j); }
+  return t;
+}
+const STATUS = { done: 'Done', working: 'Working', long: 'Running long', paused: 'Paused' };
+const jobCls = j => [j.status === 'assigned' ? '' : j.status, !j.workers.length && j.status === 'open' ? (j.driver ? 'driver' : '') : '', j.fixed ? 'fixed' : '', S.flash === j.id ? 'flash' : ''].join(' ');
+const when = j => (j.status in STATUS ? STATUS[j.status] : (j.fixed ? 'at ' : 'about ') + t12(j.start));
+const jobState = j => (j.status in STATUS ? (j.status === 'working' ? 'Working now' : STATUS[j.status]) : j.day == null ? (j.later ? 'No day yet (it follows the inbound)' : 'No day yet') : j.workers.length ? 'Assigned' : 'Scheduled, nobody assigned');
+const dirIc = j => ic(j.dir === 'in' ? 'inb' : 'out', 13);
+const dragJob = j => (!j.workers.length && j.status === 'open' ? `draggable="true" data-drag="job:${j.id}"` : '');
+
+// ---- the Work board, three ways ----
+function jobCard(j, n) {
+  return `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" ${dragJob(j)} title="${esc(j.id)} · ${esc(j.cust)}">
+    <span class="l1">${n ? `<span class="num">${n}</span>` : ''}${dirIc(j)}<span class="id" data-short="${j.id.slice(3)}">${j.id}</span>${j.fixed ? ic('lock', 12) : ''}</span>
+    <span class="l2" style="display:block">${esc(j.cust)}</span>
+    <span class="l3" style="display:block">D${j.door} · ${when(j)} · ${dur(j.status === 'long' ? endOf(j) - j.start : j.dur)}</span></button>`;
+}
+function unPanel(d) {
+  const list = unassigned(d), drv = list.find(j => j.driver);
+  const sug = drv ? (() => { const w = WORKERS.map(w => [w, firstGap(w, d, drv.dur, NOW)]).sort((a, b) => a[1] - b[1])[0]; const nx = workerJobs(w[0], d).find(j => j.start >= NOW); return { w: w[0], why: w[1] <= NOW ? `${w[0]} is free now${nx ? ` until ${t12(nx.start, 1)}` : ''}${nx && nx.door === drv.door ? `, and Door ${drv.door} is where the next job is` : ''}.` : `${w[0]} comes free first, at ${t12(w[1], 1)}.` }; })() : null;
+  return `<div class="un"><div class="row"><span class="caps grow">Unassigned ${d === 0 ? 'today' : esc(dayShort(d))}</span><span class="chip" style="background:#5B6472;color:#fff">${list.length}</span></div>
+    ${list.map(j => `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" ${dragJob(j)}>
+      <span class="l1">${dirIc(j)}<span class="id grow">${j.id}</span>${j.driver ? `<span class="chip serr">${ic('truck', 12)}Driver is here</span>` : `<span class="chip">${j.fixed ? ic('lock', 12) : ''}${(j.fixed ? 'At ' : 'About ') + t12(j.start)}</span>`}</span>
+      <span class="l2" style="display:block;color:var(--sub)">${esc(j.cust)} · ${j.dir === 'in' ? 'Receive' : 'Load'} ${esc(j.units)} · Door ${j.door} · ${dur(j.dur)}</span></button>`).join('') || '<div class="empty">Everything for this day has someone on it.</div>'}
+    ${sug ? `<div class="sug"><b>Suggested:</b> ${drv.id} to ${sug.w}. ${esc(sug.why)}<div style="margin-top:8px"><button type="button" class="btn primary sm" data-a="assign:${drv.id}:${sug.w}">${ic('check', 13)}Assign to ${sug.w}</button></div></div>` : ''}
+    <div class="sub" style="font-size:12px">Drag a job onto a worker, or click it to choose who.</div></div>`;
+}
+const planned = (w, d) => workerJobs(w, d).reduce((n, j) => n + j.dur, 0);
+function boardA(d) {
+  return `<div class="bA">${unPanel(d)}<div class="cols">${WORKERS.map(w => { const js = workerJobs(w, d), p = planned(w, d);
+    return `<div class="wcol" data-drop="worker:${w}"><div class="wh"><b>${w}</b><span class="sub" style="font-size:12px">${p ? dur(p) : 'free'}</span></div><div class="cap"><i style="width:${Math.min(100, p / 4.8)}%"></i></div>${js.map(j => jobCard(j)).join('')}</div>`; }).join('')}</div></div>`;
+}
+const T0 = 360, TW = 660;                  // the timeline runs 6 AM to 5 PM
+function boardB(d) {
+  const hrs = Array.from({ length: 11 }, (_, i) => t12(T0 + i * 60));
+  const bar = j => { const len = endOf(j) - j.start; return `<button type="button" class="job ${jobCls(j)}" data-a="job:${j.id}" style="left:${(j.start - T0) / TW * 100}%;width:calc(${len / TW * 100}% - 3px)" title="${esc(j.id)} · ${esc(j.cust)} · ${t12(j.start, 1)} · ${dur(len)}">
+    <span class="l1">${dirIc(j)}<span class="id" data-short="${j.x.slice(-5)}">${j.x}</span></span><span class="l2" style="display:block">D${j.door} · ${esc(j.cust)}</span></button>`; };
+  const now = d === 0 ? (NOW - T0) / TW * 100 : null;
+  const doors = hrs.map((_, i) => new Set(dayJobs(d).filter(j => j.start < T0 + (i + 1) * 60 && endOf(j) > T0 + i * 60).map(j => j.door)).size);
+  return `<div class="bB"><div class="card tl">
+    <div class="hrs"><div class="caps">Worker</div><div class="hgrid">${hrs.map(h => `<span>${h}</span>`).join('')}</div></div>
+    ${WORKERS.map(w => { const js = workerJobs(w, d); return `<div class="wrow"><div class="wname"><b>${w}</b><span class="sub">${js.length ? `${js.length} job${js.length === 1 ? '' : 's'} · ${dur(planned(w, d))}` : 'Nothing yet'}</span></div>
+      <div class="lane" data-drop="worker:${w}">${js.map(bar).join('')}${now != null ? `<i class="now" style="left:${now}%"></i>${w === WORKERS[0] ? `<span class="nowtag" style="left:${now}%">${t12(NOW, 1).replace(' AM', '')}</span>` : ''}` : ''}</div></div>`; }).join('')}
+    <div class="doors"><div class="wname"><b>Doors in use</b><span class="sub">6 doors</span></div><div class="dbar">${doors.map(n => `<i class="${n >= 5 ? 'hi' : ''}" style="height:${Math.max(4, n / 6 * 100)}%" title="${n} of 6 doors"></i>`).join('')}</div></div>
+    <div class="legend"><span><i style="background:#F1F8F3;border-color:#CFE8D6"></i>Done</span><span><i style="background:var(--info);border-color:var(--info)"></i>Working</span><span><i style="background:var(--warn);border-color:#E0951A"></i>Running long</span><span><i style="background:#F0E9FE;border-color:#CDB9F7"></i>Paused</span><span><i></i>Assigned</span><span><i style="border:2px solid var(--brand)"></i>Fixed appointment time</span><span class="row" style="gap:4px">${ic('inb', 13)}Inbound</span><span class="row" style="gap:4px">${ic('out', 13)}Outbound</span></div>
+  </div>${unPanel(d)}</div>`;
+}
+function boardC(d) {
+  return `<div class="bC">${unPanel(d)}<div class="card lanes"><div class="lrow lhead"><span class="caps">Worker</span><span class="caps">Jobs, in the order to do them</span><span class="caps" style="text-align:right">Comes free</span></div>
+    ${WORKERS.map(w => { const js = workerJobs(w, d), left = js.filter(j => j.status !== 'done'), free = left.length ? Math.max(...left.map(endOf)) : null;
+      return `<div class="lrow" data-drop="worker:${w}"><div><b style="font-size:14px">${w}</b><div class="sub" style="font-size:12px">${js.length ? dur(planned(w, d)) + ' planned' : 'Nothing yet'}</div></div>
+      <div class="tiles">${js.map((j, i) => jobCard(j, i + 1)).join(`<span class="sep">${ic('right', 14)}</span>`) || '<span class="sub">Drop a job here</span>'}</div>
+      <div style="text-align:right"><span class="sub" style="font-size:12px">${free ? 'Free about' : 'Free'}</span><b style="display:block;font-size:14px">${free ? t12(free, 1) : d === 0 ? 'now' : 'all day'}</b></div></div>`; }).join('')}</div></div>`;
+}
+const BOARD_NOTE = { A: 'Board A, columns. One narrow column per worker, the whole team across the screen. A card is three short lines.', B: 'Board B, timeline. One row per worker across the working day. A bar is as long as the job should take, so gaps, overlaps, late jobs and fixed appointment times show without reading anything.', C: 'Board C, lanes. One row per worker with the jobs as numbered tiles in the order to do them. No clock to read: the order, and when each person comes free.' };
+function vBoard() {
+  const d = S.day, js = dayJobs(d), i = OPEN_DAYS.indexOf(d), on = WORKERS.filter(w => workerJobs(w, d).length).length;
+  const long = js.filter(j => j.status === 'long').length, drv = js.filter(j => j.driver && !j.workers.length).length;
+  return `<div class="btool"><button type="button" class="navb" data-a="boardDay:${OPEN_DAYS[i - 1]}" ${i <= 0 ? 'disabled' : ''} aria-label="The day before">${ic('left')}</button><h2>${esc(dayLabel(d))}</h2><button type="button" class="navb" data-a="boardDay:${OPEN_DAYS[i + 1]}" ${i >= OPEN_DAYS.length - 1 ? 'disabled' : ''} aria-label="The next day">${ic('right')}</button>
+    ${chip(`${on} on the floor`, 'brand', 'user')}${chip(`${dur(js.reduce((n, j) => n + j.dur * Math.max(1, j.workers.length), 0))} planned of 64h`, '', 'clock')}${long ? chip(`${long} running long`, 'warn', 'alert') : ''}${drv ? chip(`${drv} driver waiting`, 'err', 'truck') : ''}
+    <span class="grow"></span><div class="seg" role="group" aria-label="Which Work board">${['A', 'B', 'C'].map(b => `<button type="button" class="${S.board === b ? 'on' : ''}" data-a="board:${b}">${{ A: 'A Columns', B: 'B Timeline', C: 'C Lanes' }[b]}</button>`).join('')}</div></div>
+    <p class="note">${BOARD_NOTE[S.board]}</p>${S.board === 'A' ? boardA(d) : S.board === 'B' ? boardB(d) : boardC(d)}`;
+}
+
+// ---- Calendar ----
+function vCalendar() {
+  const un = count('unscheduled');
+  return `<div class="btool"><h2>${dayShort(0)} to ${dayShort(14)}</h2>${chip('Inbound', 'info', 'inb')}${chip('Outbound', 'ok', 'out')}<span class="chip" style="background:#fff;border:1px dashed #7C8FE0">Not confirmed with the carrier</span><span class="chip" style="background:#fff;border:1px solid var(--err);color:#991B1B">Nobody assigned</span>
+    <span class="grow"></span>${un ? chip(`${un} crossdocks have no day yet`, 'warn', 'calendar') : ''}<button type="button" class="btn" data-a="sub:unscheduled">${ic('right', 14)}Unscheduled</button></div>
+    <p class="note">Today and the next 14 days. Every scheduled inbound and outbound, with how full each day already is. Drag one to another day to move it. Click one to open its crossdock, or a date to open that day's Work board.</p>
+    <div class="cal">${DAYS.map(i => { if (i.closed) return `<div class="day closed"><div class="dh"><b style="font-size:15px">${i.md} <span class="caps">${i.name}</span></b><span class="caps">Closed</span></div></div>`;
+      const f = full(i.d);
+      return `<div class="day ${i.d === 0 ? 'today' : ''}" data-drop="day:${i.d}"><div class="dh"><button type="button" class="link" data-a="boardDay:${i.d}">${i.md} <span class="caps">${i.name}</span></button><span class="caps" style="${i.d === 0 ? 'color:var(--brand)' : ''}">${i.d === 0 ? 'Today' : i.half ? 'Half day' : ''}</span></div>
+        <div class="row" style="gap:6px"><div class="meter"><i class="${f >= 75 ? 'hi' : ''}" style="width:${f}%"></i></div><span style="font-size:11px;font-weight:${f >= 75 ? 700 : 500};color:${f >= 75 ? '#8A4B06' : 'var(--sub)'}">${f}%</span></div>
+        ${(list => list.slice(0, 6).map(j => `<button type="button" class="ev ${j.dir} ${j.tent ? 'tent' : ''} ${i.d === 0 && !j.workers.length ? 'nobody' : ''} ${S.flash === j.id ? 'flash' : ''}" data-a="openX:${j.x}" draggable="true" data-drag="ev:${j.id}" title="${j.id}">${dirIc(j)}<b>${t12(j.start)}</b><span class="c">${esc(j.cust)}</span><span class="u">${esc(j.units.replace(/, .*/, ''))}</span></button>`).join('') + (list.length > 6 ? `<button type="button" class="btn ghost sm" data-a="boardDay:${i.d}">${list.length - 6} more: open the day</button>` : ''))(dayJobs(i.d).filter(j => j.status !== 'done'))}</div>`; }).join('')}</div>`;
+}
+
+// ---- Crossdocks ----
+const srcChip = x => chip({ quote: 'Quote', email: 'Email', hand: 'By hand' }[x.src], '', { quote: 'file', email: 'mail', hand: 'user' }[x.src]);
+const flagChips = x => x.flags.map(f => chip(f[1], f[0] === 'mute' ? '' : f[0], f[0] === 'mute' ? 'clock' : 'alert')).join(' ');
+const moveChip = j => chip(j.dir === 'in' ? 'Inbound' : 'Outbound', j.dir === 'in' ? 'info' : 'ok', j.dir === 'in' ? 'inb' : 'out');
+const whenText = j => (j.day == null ? 'No day yet' : `${dayShort(j.day)}, ${t12(j.start, 1)}${j.door ? `, Door ${j.door}` : ''}`);
+const kindIc = it => ({ email: 'mail', fwd: 'forward', quote: 'file' }[it.kind]);
+const incState = it => (it.kind === 'quote' ? chip('Quote sent', '', 'file') : chip('Filed, not read yet', 'brand', 'mail'));
+function pickPanel(id) {
+  const j = D.J[id], x = D.X[j.x], p = S.pick, list = OPEN_DAYS, at = Math.max(0, Math.min(list.length - 5, p.off)), days = list.slice(at, at + 5), opts = pickOpts(j, p.day), o = opts[p.opt];
+  return `<div class="panel"><div class="row wrap"><button type="button" class="link" style="font-size:16px" data-a="openX:${x.id}">${x.id}</button><span class="grow">${esc(x.cust)}</span>${moveChip(j)}</div>
+    <div class="flag info" style="margin:8px 0;flex-wrap:nowrap;align-items:flex-start"><span style="margin-top:2px">${ic('mail', 14)}</span><span class="grow"><b>The customer asked for:</b> ${esc(x.asked || 'no date given')}. ${esc(j.units)}.</span></div>
+    <div class="row"><span class="caps grow">Pick a day: how full each one already is</span><button type="button" class="btn ghost sm" data-a="pickOff:-1" ${at === 0 ? 'disabled' : ''}>${ic('left', 13)}Earlier</button><button type="button" class="btn ghost sm" data-a="pickOff:1" ${at >= list.length - 5 ? 'disabled' : ''}>Later${ic('right', 13)}</button></div>
+    <div class="dstrip">${days.map(d => { const f = full(d), i = dayInfo(d); return `<button type="button" class="${p.day === d ? 'on' : ''}" data-a="pickDay:${d}"><span class="sub">${i.name}</span><b>${i.md}</b><span class="fill"><i class="${f >= 75 ? 'hi' : ''}" style="height:${Math.max(6, f)}%"></i></span><span style="font-size:11px;${f >= 75 ? 'font-weight:700;color:#8A4B06' : 'color:var(--sub)'}">${f}% full</span><span style="font-size:11px;font-weight:700;color:var(--brand);min-height:15px">${d === x.askDay ? 'Asked for' : d === 0 ? 'Today' : ''}</span></button>`; }).join('')}</div>
+    ${opts.map((o, i) => `<button type="button" class="opt ${p.opt === i ? 'on' : ''}" data-a="pickOpt:${i}"><b>${dayShort(p.day)}, ${t12(o.t, 1)}</b><span class="grow sub">Door ${o.door} · ${esc(o.note)}</span>${o.tag ? chip(o.tag[1], o.tag[0], o.tag[0] === 'ok' ? 'check' : 'alert') : ''}</button>`).join('')}
+    <div class="row wrap" style="margin-top:8px"><button type="button" class="btn primary" data-a="schedule">${ic('calendar', 14)}Schedule ${dayShort(p.day)}, ${t12(o.t, 1)}</button></div>
+    <p class="sub" style="font-size:12px;margin-top:10px">Scheduling puts it on the Calendar and on that day's Work board, waiting for people. Its work order already exists, so the steps and instructions on it stay as they are.</p></div>`;
+}
+function pickOpts(j, day) {
+  const x = D.X[j.x], base = x.askDay === day && x.askTime ? x.askTime : 480, late = x.lastFree != null && day > x.lastFree, busy = full(day) >= 75;
+  const door = n => (day * 2 + n + j.dur / 15) % 6 + 1, tag = late ? ['warn', 'After the last free day'] : busy ? ['warn', 'A busy day'] : null;
+  return [{ t: base, door: door(0), note: `about ${dur(j.dur)}, 2 people`, tag: tag || ['ok', 'Best fit'] }, { t: base + 150, door: door(1), note: 'after the morning trucks', tag }, { t: base === 420 ? 780 : 420, door: door(2), note: base === 420 ? 'after lunch' : 'first job of the day', tag }];
+}
+function openPick(id) {
+  const j = D.J[id], x = D.X[j.x], day = x.askDay != null && !dayInfo(x.askDay).closed ? x.askDay : OPEN_DAYS.slice(0, 5).sort((a, b) => full(a) - full(b))[0];
+  S.pick = { id, day, opt: 0, off: Math.max(0, OPEN_DAYS.indexOf(day) - 1) };
+}
+function incomingPanel(it) {
+  return `<div class="panel"><div class="row wrap"><b style="font-size:16px">${esc(it.cust)}</b><span class="sub grow">${esc(it.from)}, ${it.kind === 'quote' ? 'quote ' : it.kind === 'fwd' ? '' : 'to '}${esc(it.via)} · ${esc(it.when)}${it.att.length ? ' · ' + esc(it.att.join(', ')) : ''}</span></div>
+    <div style="margin:8px 0">${incState(it)}</div>
+    <div class="mailbox"><div class="caps" style="margin-bottom:4px">${it.kind === 'quote' ? 'The quote' : 'The email'}</div><b>${esc(it.subject)}</b>${it.body ? `<div style="margin-top:6px">${it.body.map(p => esc(Array.isArray(p) ? p[0] : p)).join('')}</div>` : ''}</div>
+    <p class="sub" style="font-size:12px;margin:10px 0">${it.kind === 'quote' ? 'A quote waits here until the customer says go. Nothing is made from it by itself.' : 'The app has only filed this email. It reads the body and the attachments when you make it active, and asks you to confirm what it read, once.'}</p>
+    <div class="row wrap"><button type="button" class="btn primary" data-a="activate:${it.id}">${ic('check', 14)}Make it active</button><button type="button" class="btn ghost" data-a="notX:${it.id}">Not a crossdock</button></div></div>`;
+}
+function summaryPanel(x) {
+  const j = nextJob(x);
+  return `<div class="panel"><div class="row wrap"><button type="button" class="link" style="font-size:16px" data-a="openX:${x.id}">${x.id}</button><span class="grow">${esc(x.cust)}</span>${moveChip(j)}</div>
+    <div class="kv"><span>Next</span><b>${j.dir === 'in' ? 'Inbound' : 'Outbound'}: ${esc(whenText(j))}</b><span>Status</span><b>${esc(jobState(j))}</b><span>People</span><b>${esc(j.workers.join(', ') || 'Nobody yet')}</b><span>Freight</span><b>${esc(x.freight)}</b></div>
+    ${x.flags.map(f => `<div class="flag ${f[0] === 'mute' ? 'info' : f[0]}"><span class="grow"><b>${esc(f[1])}.</b> ${esc(f[2])}</span></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button type="button" class="btn primary" data-a="openX:${x.id}">Open the crossdock</button></div></div>`;
+}
+function xdAction(x) { const s = stage(x), j = nextJob(x); return s === 'unscheduled' ? `<button type="button" class="btn primary sm" data-a="pick:${j.id}">${ic('calendar', 13)}Pick a day</button>` : `<button type="button" class="btn sm" data-a="openX:${x.id}">Open</button>`; }
+function attention() {
+  const drv = jobs().filter(j => j.driver && !j.workers.length).length, long = jobs().filter(j => j.status === 'long').length, late = Object.values(D.X).filter(x => x.flags.some(f => /Free storage ended/.test(f[1])));
+  const t = (n, label, icn, bg, fg, a) => `<button type="button" data-a="${a}"><span class="ib" style="background:${bg};color:${fg}">${ic(icn, 17)}</span><span><b>${n}</b><span class="sub">${label}</span></span></button>`;
+  return `<div class="att">${t(D.I.length, 'new in Incoming', 'mail', 'var(--infoBg)', '#1D4ED8', 'sub:incoming')}${t(count('unscheduled'), 'crossdocks with no day', 'calendar', 'var(--warnBg)', '#8A4B06', 'sub:unscheduled')}${t(dayJobs(0).filter(j => j.dir === 'in' && j.status !== 'done').length, 'arriving today', 'truck', 'var(--infoBg)', '#1D4ED8', 'boardDay:0')}${t(late.length, 'past free storage', 'dollar', 'var(--errBg)', '#991B1B', late[0] ? `openX:${late[0].id}` : 'sub:floor')}${t(drv, 'driver waiting', 'truck', 'var(--errBg)', '#991B1B', 'boardDay:0')}${t(long, 'running long', 'alert', 'var(--warnBg)', '#8A4B06', 'boardDay:0')}</div>`;
+}
+function vCrossdocks() {
+  if (S.xd) return vRecord(D.X[S.xd]);
+  const newBtn = `<button type="button" class="btn primary" data-a="say:New crossdock opens a form here. It can start from a template, and a dropped document fills in what it can.">${ic('plus', 14)}New crossdock</button>`;
+  if (S.look === 3) {
+    return `<p class="note">Look 3, pipeline. Every crossdock is a card that moves left to right through the stages. Click a card, or drag one from Incoming to Unscheduled to make it active, and from Unscheduled to Scheduled to pick its day.</p>
+    <div class="kan">${STAGES.map(([k, label]) => { const items = k === 'incoming' ? D.I : inStage(k), show = items.slice(0, 5);
+      return `<div class="kcol" data-drop="stage:${k}"><div class="kh"><span class="caps">${label}</span><span class="n">${items.length}</span></div>
+      ${show.map(o => (k === 'incoming' ? `<button type="button" class="kcard" data-a="inc:${o.id}" draggable="true" data-drag="inc:${o.id}"><span class="id">${o.kind === 'quote' ? esc(o.via) : o.kind === 'fwd' ? 'Sent in' : 'Email'}</span><div>${esc(o.cust)}</div><div class="sub" style="font-size:12px;margin:2px 0 5px">${esc(o.subject)}</div>${incState(o)}</button>`
+        : `<button type="button" class="kcard ${S.flash === o.id ? 'job flash' : ''}" data-a="${k === 'unscheduled' ? `pick:${nextJob(o).id}` : `openX:${o.id}`}" ${k === 'unscheduled' ? `draggable="true" data-drag="xd:${o.id}"` : ''}><span class="id">${o.id}</span><div>${esc(o.cust)}</div><div class="sub" style="font-size:12px;margin:2px 0 5px">${esc(k === 'unscheduled' ? (o.asked || 'No date given') : whenText(nextJob(o)))}</div>${flagChips(o) || (k === 'unscheduled' ? chip(`Needs an ${nextJob(o).dir === 'in' ? 'inbound' : 'outbound'} day`, 'warn') : chip(jobState(nextJob(o)), nextJob(o).status === 'working' ? 'sinfo' : nextJob(o).status === 'long' ? 'swarn' : nextJob(o).status === 'paused' ? 'hold' : ''))}</button>`)).join('')}
+      ${items.length > show.length ? `<button type="button" class="btn ghost sm" data-a="say:The column scrolls for the rest in the real app.">${items.length - show.length} more</button>` : ''}${items.length ? '' : '<div class="empty">Nothing here</div>'}</div>`; }).join('')}</div>`;
+  }
+  const tabs = S.look === 2 ? `<div class="stages">${STAGES.map(([k, label]) => `<button type="button" class="${S.sub === k ? 'on' : ''}" data-a="sub:${k}"><span class="caps">${label}</span><b>${count(k)}</b></button>`).join('')}</div>`
+    : `<div class="row wrap" style="margin-bottom:6px"><div class="seg">${STAGES.map(([k, label]) => `<button type="button" class="${S.sub === k ? 'on' : ''}" data-a="sub:${k}">${label}<span>${count(k)}</span></button>`).join('')}</div><span class="grow"></span>${newBtn}</div>`;
+  const items = S.sub === 'incoming' ? D.I : inStage(S.sub);
+  if (S.look === 1) {
+    const rows = S.sub === 'incoming' ? items.map(it => `<tr data-a="inc:${it.id}"><td><span class="row">${ic(kindIc(it), 15)}<b>${esc(it.cust)}</b></span></td><td>${esc(it.subject)}</td><td>${esc(it.from)}<div class="sub" style="font-size:12px">${esc(it.via)}</div></td><td>${esc(it.when)}</td><td>${incState(it)}</td><td style="text-align:right"><button type="button" class="btn primary sm" data-a="inc:${it.id}">Open</button></td></tr>`).join('')
+      : items.map(x => { const j = nextJob(x); return `<tr data-a="openX:${x.id}" class="${S.flash === x.id ? 'sel' : ''}"><td><b style="color:var(--brand)">${x.id}</b></td><td>${esc(x.cust)}</td><td>${moveChip(j)}</td><td>${esc(x.freight)}</td><td>${esc(S.sub === 'unscheduled' ? x.asked || 'No date given' : whenText(j))}</td><td>${flagChips(x)}</td><td style="text-align:right">${xdAction(x)}</td></tr>`; }).join('');
+    return `${tabs}<p class="note">Look 1, refined. The app as it is today, tightened: the same tall header and reading width, smaller rows, a status word on everything. ${STAGE_NOTE[S.sub]}</p>
+      <div class="card" style="overflow:hidden"><table class="tbl"><thead><tr>${(S.sub === 'incoming' ? ['From', 'Subject', 'Came in by', 'When', 'State', ''] : ['Crossdock', 'Customer', 'Next move', 'Freight', S.sub === 'unscheduled' ? 'Customer asked for' : 'When', 'Flags', '']).map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="7" class="empty">Nothing here.</td></tr>`}</tbody></table></div>`;
+  }
+  // look 2: what needs a person, the pipeline as a picture, the list, and the selected one beside it
+  const ids = items.map(o => o.id); if (!ids.includes(S.sel)) S.sel = ids[0] || null;
+  const sel = S.sub === 'incoming' ? D.I.find(i => i.id === S.sel) : D.X[S.sel];
+  if (S.sub === 'unscheduled' && sel && S.pick?.id !== nextJob(sel).id) openPick(nextJob(sel).id);
+  const side = !sel ? '<div class="empty">Nothing is selected.</div>' : S.sub === 'incoming' ? incomingPanel(sel) : S.sub === 'unscheduled' ? pickPanel(nextJob(sel).id) : summaryPanel(sel);
+  const stepOf = x => ({ unscheduled: jin(x).status === 'done' ? 4 : 1, scheduled: 2, floor: 4, loading: 5, closeout: 6 }[stage(x)]);
+  const list = S.sub === 'incoming' ? items.map(it => `<button type="button" class="xrow ${S.sel === it.id ? 'sel' : ''}" data-a="sel:${it.id}"><span class="row">${ic(kindIc(it), 15)}<b>${esc(it.cust)}</b></span><span class="sub">${esc(it.from)}<br>${esc(it.when)}</span><span>${esc(it.subject)}</span>${incState(it)}</button>`).join('')
+    : items.map(x => { const j = nextJob(x), st = stepOf(x); return `<button type="button" class="xrow ${S.sel === x.id ? 'sel' : ''}" data-a="sel:${x.id}"><span><span class="row"><b style="color:var(--brand)">${x.id}</b>${srcChip(x)}</span>${esc(x.cust)}</span>
+      <span><span class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < st ? 'd' : i === st ? 'c' : ''}"></i>`).join('')}</span><span class="sub" style="font-size:12px">${S.sub === 'unscheduled' ? `Needs an ${j.dir === 'in' ? 'inbound' : 'outbound'} day` : esc(jobState(j))}</span></span>
+      <span>${esc(x.freight)}<br><span class="sub" style="font-size:12px">${esc(S.sub === 'unscheduled' ? x.asked || 'No date given' : whenText(j))}</span></span><span>${flagChips(x)}</span></button>`; }).join('');
+  return `<p class="note">Look 2, operations console. One slim top row, what needs a person today, the pipeline as a picture, the list, and the selected crossdock beside it so nothing is opened and closed.</p>${attention()}${tabs}
+    <div class="split"><div class="card" style="overflow:hidden"><div class="row wrap" style="padding:12px 14px"><b style="font-size:16px">${STAGES.find(s => s[0] === S.sub)[1]}</b><span class="sub grow">${STAGE_NOTE[S.sub]}</span>${newBtn}</div>${list || '<div class="empty">Nothing here.</div>'}</div><div class="card">${side}</div></div>`;
+}
+
+// ---- one crossdock ----
+function vRecord(x) {
+  const i = jin(x), o = jout(x), s = stage(x), nj = nextJob(x);
+  const marks = [['Active', true, x.log.at(-1)?.[2]?.split(',')[0] || ''], ['Scheduled in', i.day != null, i.day != null && i.day >= 0 ? dayShort(i.day) : ''], ['Received', i.status === 'done', ''], ['Scheduled out', o.day != null, o.day != null ? dayShort(o.day) : ''], ['Shipped', o.status === 'done', ''], ['Closed out', false, ''], ['Billed', false, '']];
+  const cur = marks.findIndex(m => !m[1]);
+  const tile = (label, icn, j) => `<div class="tile"><span class="caps row" style="gap:5px">${ic(icn, 13)}${label}</span><b>${esc(j.day == null ? 'No day yet' : whenText(j))}</b><span class="sub">${esc(jobState(j))}${j.workers.length ? ' · ' + esc(j.workers.join(' and ')) : ''}</span>
+    ${j.day == null ? `<div style="margin-top:6px"><button type="button" class="btn primary sm" data-a="pick:${j.id}">${ic('calendar', 13)}Pick a day</button></div>` : j.day != null && j.day >= 0 && j.status === 'open' ? `<div style="margin-top:6px" class="row wrap"><button type="button" class="btn sm" data-a="pick:${j.id}">Change the day</button><button type="button" class="btn ghost sm" data-a="unschedule:${j.id}">Back to Unscheduled</button></div>` : ''}</div>`;
+  return `<div class="card" style="padding:14px 16px;margin-bottom:10px"><div class="row wrap"><button type="button" class="btn ghost sm" data-a="back">${ic('left', 13)}Crossdocks</button><b style="font-size:20px;color:var(--brand)">${x.id}</b><b style="font-size:16px">${esc(x.cust)}</b>${chip(STAGES.find(t => t[0] === s)[1], 'sinfo')}${chip(x.quote ? `From quote ${x.quote}` : x.src === 'email' ? 'From an email' : 'Made by hand', '', x.src === 'email' ? 'mail' : x.src === 'hand' ? 'user' : 'file')}<span class="grow"></span>
+      <button type="button" class="btn" data-a="say:In the real app this opens an email to the customer, already written from what is on the crossdock. Nothing is sent from the prototype.">${ic('mail', 14)}Email the customer</button>${nj.day == null ? `<button type="button" class="btn primary" data-a="pick:${nj.id}">${ic('calendar', 14)}Pick a day for the ${nj.dir === 'in' ? 'inbound' : 'outbound'}</button>` : ''}</div>
+    <div class="steps">${marks.map((m, n) => `<div class="st ${m[1] ? 'd' : n === cur ? 'c' : ''}"><div class="dot">${m[1] ? ic('check', 13) : ''}</div><b>${m[0]}</b><span class="sub">${esc(m[2])}</span></div>`).join('')}</div>
+    <div class="tiles4">${tile('Inbound', 'inb', i)}<div class="tile"><span class="caps row" style="gap:5px">${ic('box', 13)}Freight</span><b>${esc(x.freight)}</b><span class="sub">${esc(x.po || 'No PO given')}</span></div><div class="tile"><span class="caps row" style="gap:5px">${ic('clock', 13)}Storage</span><b>${i.status === 'done' ? `On the floor since ${dayShort(i.day)}` : 'Not here yet'}</b><span class="sub">${esc(x.storage)}</span></div>${tile('Outbound', 'out', o)}</div></div>
+    <div class="split" style="grid-template-columns:minmax(0,1fr) 360px"><div>
+      ${x.flags.length ? `<div class="card" style="padding:14px 16px;margin-bottom:10px"><div class="row"><span style="color:#8A4B06">${ic('alert', 17)}</span><b style="font-size:15px">Needs attention</b><span class="chip swarn">${x.flags.length}</span></div>${x.flags.map(f => `<div class="flag ${f[0] === 'mute' ? 'info' : f[0]}"><span class="grow"><b>${esc(f[1])}.</b> ${esc(f[2])}</span></div>`).join('')}</div>` : ''}
+      <div class="card" style="padding:14px 16px"><div class="row wrap"><b style="font-size:15px">What the customer asked for</b><span class="sub grow">Read from their emails when the crossdock went active, confirmed by a person. Each one lands where the work happens.</span></div>
+        ${x.requests.map(r => `<div class="rq"><span class="ib">${ic(r.ic || 'flag', 15)}</span><div><b>${esc(r.t)}</b>${r.q ? `<div class="sub" style="font-style:italic">"${esc(r.q)}"</div>` : ''}<div class="row wrap" style="margin-top:4px">${chip(r.tag, 'brand')}${chip(r.who, '', 'user')}${chip(r.mine ? 'Added by you, on both work orders' : `On the ${/outbound/i.test(r.tag) ? 'outbound' : 'inbound'} work order`, 'ok', 'check')}</div></div></div>`).join('') || '<div class="empty" style="text-align:left;padding:12px 0">Nothing beyond the standard work.</div>'}
+        <form class="row" data-form="addReq:${x.id}" style="border-top:1px solid var(--border);padding-top:10px"><label for="rq" class="sub">Add one</label><input id="rq" class="txt grow" name="t" placeholder="For example: call the customer before loading" autocomplete="off"><button type="submit" class="btn sm">${ic('plus', 13)}Add</button></form></div></div>
+    <div><div class="card" style="padding:14px 16px;margin-bottom:10px"><b style="font-size:15px">Work</b>
+        ${[i, o].map(j => `<div style="padding:9px 0;border-top:1px solid var(--border);margin-top:8px"><div class="row"><span style="color:${j.dir === 'in' ? '#1D4ED8' : '#14532D'}">${dirIc(j)}</span><b class="grow" style="white-space:nowrap">${j.id}</b>${chip(jobState(j).replace(/ \(.*/, ''), j.status === 'done' ? 'ok' : j.day == null ? 'warn' : j.status === 'working' ? 'sinfo' : '')}</div><div class="sub" style="margin-left:21px">${esc(j.day == null ? 'No day yet' : whenText(j))}${j.workers.length ? ' · ' + esc(j.workers.join(' and ')) : ''}</div></div>`).join('')}
+        <p class="sub" style="font-size:12px;margin-top:6px">Both work orders were made when the crossdock went active. Steps, instructions and photo requests can go on them before a day is picked.</p></div>
+      <div class="card" style="padding:14px 16px"><b style="font-size:15px">Everything that happened</b>${x.log.map(l => `<div class="logi"><span class="ib">${ic(l[0], 13)}</span><div><b>${esc(l[1])}</b><div class="sub" style="font-size:12px">${esc(l[2])}</div></div></div>`).join('') || '<div class="empty">Nothing yet.</div>'}</div></div></div>`;
+}
+
+// ---- the lighter screens ----
+const CLOSE_NOTE = { 'XM-01003-OUT': ['warn', 'Supplies to confirm: 2 rolls of wrap'], 'XM-01008-OUT': ['err', 'Damage reported: 1 carton. Acknowledge it first.'], 'XQ-00722-IN': ['ok', 'Count matches: 16 expected, 16 received'], 'XQ-00701-OUT': ['ok', 'Nothing to check'] };
+function vCloseout() {
+  const list = dayJobs(0).filter(j => j.status === 'done' && !D.closed.includes(j.id));
+  return `<p class="note">Finished work waits here for a supervisor. This screen keeps its job in every option; only its look changes.</p><div class="card" style="overflow:hidden"><table class="tbl"><thead><tr><th>Work order</th><th>Customer</th><th>Finished</th><th>People</th><th>To check</th><th></th></tr></thead><tbody>
+    ${list.map(j => { const n = CLOSE_NOTE[j.id] || ['ok', 'Nothing to check']; return `<tr data-a="job:${j.id}"><td><b style="color:var(--brand)">${j.id}</b></td><td>${esc(j.cust)}</td><td>${t12(j.start + j.dur, 1)}</td><td>${esc(j.workers.join(', '))}</td><td>${chip(n[1], n[0], n[0] === 'ok' ? 'check' : 'alert')}</td><td style="text-align:right"><button type="button" class="btn primary sm" data-a="closeOut:${j.id}">${n[0] === 'err' ? 'Acknowledge and close out' : 'Close out'}</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">Everything finished today is closed out.</td></tr>'}</tbody></table></div>`;
+}
+function vDashboard() {
+  const max = Math.max(...STAGES.map(s => count(s[0])), 1);
+  return `<p class="note">The Dashboard counts what the other tabs hold. Every tile and bar is a way in.</p>${attention()}
+    <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card" style="padding:14px 16px"><b style="font-size:15px">Crossdocks by stage</b>
+      ${STAGES.map(([k, label]) => `<button type="button" data-a="sub:${k}" class="row" style="width:100%;border:0;background:none;padding:6px 0;text-align:left"><span style="width:110px">${label}</span><span class="grow" style="background:#EEF0F4;border-radius:6px;height:16px;overflow:hidden"><i style="display:block;height:100%;width:${count(k) / max * 100}%;background:var(--brand);border-radius:6px"></i></span><b style="width:28px;text-align:right">${count(k)}</b></button>`).join('')}</div>
+    <div class="card" style="padding:14px 16px"><b style="font-size:15px">Today on the floor</b><div class="kv" style="grid-template-columns:minmax(0,1fr) auto"><span>Jobs finished</span><b>${dayJobs(0).filter(j => j.status === 'done').length}</b><span>Jobs being worked</span><b>${dayJobs(0).filter(j => ['working', 'long', 'paused'].includes(j.status)).length}</b><span>Jobs still to start</span><b>${dayJobs(0).filter(j => ['assigned', 'open'].includes(j.status)).length}</b><span>Jobs with nobody on them</span><b>${unassigned(0).length}</b><span>How full the day is</span><b>${full(0)}%</b></div>
+      <button type="button" class="btn" data-a="boardDay:0">Open the Work board</button></div></div>`;
+}
+const vAdmin = () => `<div class="card empty" style="max-width:640px;margin:30px auto"><b style="font-size:16px;color:var(--text)">Admin is not part of this prototype</b><p style="margin-top:6px">People, settings and the rest keep working as they do today. They take on whichever look is chosen.</p></div>`;
+
+// ---- the frame around the screens, per look ----
+const TABS = [['board', 'Work board', 'board'], ['calendar', 'Calendar', 'calendar'], ['crossdocks', 'Crossdocks', 'box'], ['closeout', 'Close-out', 'flag'], ['dashboard', 'Dashboard', 'grid'], ['admin', 'Admin', 'gear']];
+const tabBtns = icons => TABS.map(([k, label, i]) => `<button type="button" role="tab" aria-selected="${S.tab === k}" class="tab ${S.tab === k ? 'on' : ''}" data-a="tab:${k}">${icons ? ic(i, 17) : ''}${label}${k === 'crossdocks' && D.I.length ? `<span class="n" title="New in Incoming">${D.I.length}</span>` : ''}</button>`).join('');
+const find = light => `<div class="find ${light ? 'light' : ''}">${ic('search', 15)}<input id="find" type="search" aria-label="Find anything" placeholder="Find anything: crossdock, customer, PO, container..." autocomplete="off"><div id="findRes"></div></div>`;
+function shell(body) {
+  const narrow = !['board', 'calendar'].includes(S.tab);
+  if (S.look === 1) return `<header class="hero1"><div class="row"><div class="grow"><div class="t1">Warehouse Manager</div><div style="opacity:.85">Shipping-Receiving Clerk</div></div><span class="pill">Feedback</span><span class="pill">Help</span><span class="pill">What's New</span><img src="${LOGO}" alt="RFMX Houger Express" style="height:44px"></div><div class="tabs" role="tablist">${tabBtns()}</div></header><main class="${narrow ? 'narrow' : ''}">${body}</main>`;
+  if (S.look === 2) return `<header class="hero2"><div class="t1">Warehouse Manager</div><div class="tabs" role="tablist">${tabBtns()}</div>${find()}<button type="button" class="icb" aria-label="Alerts" data-a="tab:dashboard">${ic('bell')}</button><button type="button" class="icb" aria-label="What to try" data-a="tips">${ic('help')}</button><img src="${LOGO}" alt="RFMX Houger Express" style="height:34px"></header><main>${body}</main>`;
+  return `<div class="lay3"><nav class="side" role="tablist" aria-label="Screens"><img src="${LOGO}" alt="RFMX Houger Express" style="height:40px;align-self:flex-start;margin-left:4px"><div class="t1">Warehouse Manager</div>${tabBtns(true)}<span class="grow"></span><span style="opacity:.85;padding:6px">Shipping-Receiving Clerk</span></nav>
+    <div><div class="l3top"><h1>${TABS.find(t => t[0] === S.tab)[1]}</h1>${find(true)}</div><main>${body}</main></div></div>`;
+}
+const view = () => ({ board: vBoard, calendar: vCalendar, crossdocks: vCrossdocks, closeout: vCloseout, dashboard: vDashboard, admin: vAdmin }[S.tab]());
+function pbar() {
+  const seg = (name, cur, items) => `<span class="pseg" role="group">${items.map(([v, label]) => `<button type="button" class="${cur === v ? 'on' : ''}" data-a="${name}:${v}">${label}</button>`).join('')}</span>`;
+  return `<span><b>Clickable prototype</b> · made-up data, nothing is saved or sent</span><span class="pgrp">App look ${seg('look', S.look, [[1, '1 Refined'], [2, '2 Console'], [3, '3 Pipeline']])}</span><span class="pgrp">Work board ${seg('board', S.board, [['A', 'A Columns'], ['B', 'B Timeline'], ['C', 'C Lanes']])}</span><span class="grow"></span><button type="button" class="pbtn hot" data-a="tips">What to try</button><button type="button" class="pbtn" data-a="reset">Start over</button>`;
+}
+
+// ---- things that open on top ----
+function overlays() {
+  let out = '';
+  const m = S.modal;
+  if (S.drawer) {
+    const j = D.J[S.drawer], x = D.X[j.x], free = WORKERS.filter(w => !j.workers.includes(w));
+    out += `<aside class="drawer" aria-label="Work order ${j.id}"><div class="mh"><h3>${j.id}</h3><button type="button" data-a="close">Close</button></div><div class="body">
+      <div class="row wrap">${moveChip(j)}${chip(jobState(j), j.status === 'working' ? 'sinfo' : j.status === 'long' ? 'swarn' : j.status === 'done' ? 'ok' : j.status === 'paused' ? 'hold' : '')}${j.fixed ? chip('Fixed appointment time', 'brand', 'lock') : ''}${j.driver && !j.workers.length ? chip('Driver is here', 'serr', 'truck') : ''}</div>
+      <div class="kv"><span>Customer</span><b>${esc(j.cust)}</b><span>Work</span><b>${j.dir === 'in' ? 'Receive' : 'Load'} ${esc(j.units)}</b><span>When</span><b>${esc(whenText(j))}</b><span>Should take</span><b>${dur(j.dur)}</b><span>People</span><b>${esc(j.workers.join(', ') || 'Nobody yet')}</b></div>
+      ${j.status !== 'done' && j.day != null ? `<div class="row wrap" style="margin:6px 0 12px"><label for="who" class="sub">${j.workers.length ? 'Add' : 'Assign to'}</label><select id="who" class="sel">${free.map(w => `<option value="${w}">${w}${j.day != null ? ` (free ${t12(firstGap(w, j.day, j.dur, j.day === 0 ? NOW : 420), 1)})` : ''}</option>`).join('')}</select><button type="button" class="btn primary sm" data-a="assignSel:${j.id}">Assign</button></div>
+        ${j.status === 'assigned' ? j.workers.map(w => `<button type="button" class="btn ghost sm" data-a="unassign:${j.id}:${w}">Take off ${w}'s list</button>`).join(' ') : ''}` : ''}
+      <div class="caps" style="margin-top:14px">What the customer asked for</div>${x.requests.map(r => `<div class="rq"><span class="ib">${ic(r.ic || 'flag', 15)}</span><div><b>${esc(r.t)}</b><div style="margin-top:3px">${chip(r.tag, 'brand')}</div></div></div>`).join('') || '<p class="sub" style="margin:6px 0">Nothing beyond the standard work.</p>'}
+      <div style="margin-top:14px"><button type="button" class="btn" data-a="openX:${x.id}">Open the crossdock ${x.id}</button></div></div></aside>`;
+  }
+  if (m?.type === 'pick') out += `<div class="scrim" data-a="closeScrim"><div class="modal" role="dialog" aria-label="Pick a day"><div class="mh"><h3>Pick a day</h3><button type="button" data-a="close">Close</button></div>${pickPanel(S.pick.id)}</div></div>`;
+  if (m?.type === 'inc') out += `<div class="scrim" data-a="closeScrim"><div class="modal" role="dialog" aria-label="Incoming"><div class="mh"><h3>Incoming</h3><button type="button" data-a="close">Close</button></div>${incomingPanel(D.I.find(i => i.id === m.id))}</div></div>`;
+  if (m?.type === 'reading') { const it = D.I.find(i => i.id === m.id); out += `<div class="scrim"><div class="modal" role="dialog" aria-label="Reading"><div class="mh"><h3>Making ${esc(it.cust)} active</h3></div><div class="reading"><b style="font-size:15px">Reading the email${it.att.length ? ` and ${esc(it.att.join(', '))}` : ''}</b><div class="bar"><i></i></div><p class="sub">Looking for the customer, the freight, dates, PO numbers, and anything the customer asked for that has no field of its own.</p></div></div></div>`; }
+  if (m?.type === 'review') {
+    const it = D.I.find(i => i.id === m.id), r = it.read, nKeep = m.keep.filter(Boolean).length;
+    out += `<div class="scrim"><div class="modal wide" role="dialog" aria-label="Confirm what the app read"><div class="mh"><h3>${esc(it.cust)}: confirm what the app read</h3><button type="button" data-a="close">Cancel</button></div><div class="panel">
+      <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)"><div class="mailbox"><div class="caps" style="margin-bottom:4px">${it.kind === 'quote' ? 'The quote' : 'The email, with what was used marked'}</div><b>${esc(it.subject)}</b>${it.body ? `<div style="margin-top:6px">${it.body.map(p => (Array.isArray(p) ? `<mark>${esc(p[0])}</mark>` : esc(p))).join('')}</div>` : `<div style="margin-top:6px" class="sub">${esc(it.via)}, sent ${esc(it.when)}</div>`}</div>
+        <div class="fgrid"><div class="h caps">Field</div><div class="h caps">What the app read</div><div class="h caps">From</div>${r.fields.map(f => `<div class="sub">${esc(f[0])}</div><div><span class="fval ${f[3] ? 'w' : ''}">${esc(f[1])}</span></div><div class="sub">${esc(f[2])}</div>`).join('')}</div></div>
+      <div class="caps" style="margin:14px 0 6px">Requests the app found: keep or drop each one</div>
+      ${r.requests.map((q, n) => `<div class="req ${m.keep[n] ? '' : 'off'}"><span style="color:var(--brand)">${ic(q.ic, 16)}</span><b class="grow">${esc(q.t)}</b>${chip(q.tag, 'brand')}${chip(q.who, '', 'user')}<button type="button" class="btn sm ${m.keep[n] ? 'primary' : ''}" data-a="keep:${n}">${m.keep[n] ? ic('check', 13) + 'Keep' : 'Dropped'}</button></div>`).join('') || `<p class="sub">${it.kind === 'quote' ? 'A quote carries no requests. They are read from the order email when it arrives, and filed on this crossdock.' : 'None found in this email.'}</p>`}
+      <p class="sub" style="font-size:12px;margin:10px 0">Marked in gold: the app is not sure, or something is missing. Making it active creates ${it.newId} with its inbound and outbound work orders, with no day yet${r.requests.length ? `, and puts the ${nKeep} kept request${nKeep === 1 ? '' : 's'} on them` : ''}.</p>
+      <div class="row wrap"><button type="button" class="btn primary" data-a="confirmActive">${ic('check', 14)}Confirm and make it active</button><button type="button" class="btn ghost" data-a="close">Not now</button></div></div></div></div>`;
+  }
+  if (m?.type === 'tips') out += `<div class="scrim" data-a="closeScrim"><div class="modal" role="dialog" aria-label="What to try"><div class="mh"><h3>What to try</h3><button type="button" data-a="close">Close</button></div><div class="panel try">
+    <p>This is a working model of the redesign, with a made-up warehouse on Monday 12/14 at 9:40 AM. The dark bar at the top switches the <b>app look</b> and the <b>Work board</b> at any time; what you have done stays.</p><ol>
+    <li><b>A driver is waiting.</b> On the Work board, drag the red job onto a worker, or press the suggestion. Then switch between boards A, B and C to see the same day three ways. <button type="button" class="link" data-a="go:board">Go there</button></li>
+    <li><b>An email becomes a crossdock.</b> In Crossdocks, Incoming, open the Plains Pipe Supply email and make it active. Watch what the app reads, drop a request if you like, and confirm. <button type="button" class="link" data-a="go:incoming">Go there</button></li>
+    <li><b>Pick its day.</b> It now waits under Unscheduled. Pick a day and see how full each one already is. <button type="button" class="link" data-a="go:unscheduled">Go there</button></li>
+    <li><b>See it on the Calendar,</b> then drag it to another day, or click a date to open that day's Work board. <button type="button" class="link" data-a="go:calendar">Go there</button></li>
+    <li><b>Open a crossdock</b> and add something the customer asked for, before it has a day. <button type="button" class="link" data-a="openX:XM-01017">Go there</button></li>
+    <li><b>Find anything</b> (looks 2 and 3): type a customer, a number or a PO in the box at the top.</li></ol>
+    <p class="sub" style="margin-top:8px">Start over, in the dark bar, puts everything back.</p></div></div></div>`;
+  return out;
+}
+let toastT;
+function toast(html) { const t = $('#toast'); t.innerHTML = html; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 7000); }
+
+// ---- what a click does ----
+function assign(id, w) {
+  const j = D.J[id]; if (!j || j.workers.includes(w) || j.status === 'done' || j.day == null) return;
+  if (!j.workers.length && !j.fixed) j.start = firstGap(w, j.day, j.dur, j.driver || j.start < NOW && j.day === 0 ? (j.day === 0 ? NOW : 420) : j.start);
+  j.workers.push(w); if (j.status === 'open') j.status = 'assigned';
+  if (j.driver) D.X[j.x].flags = [];
+  S.flash = id; toast(`<b>${id}</b> is on ${esc(w)}'s list for ${t12(j.start, 1)}${j.fixed ? ', its fixed time' : ''}. ${esc(w)} sees it on the phone now.`);
+}
+const A = {
+  look(n) { S.look = Number(n); remember(); }, board(b) { S.board = b; S.tab = 'board'; remember(); },
+  tab(k) { S.tab = k; S.xd = null; S.drawer = null; }, boardDay(d) { if (d === 'undefined') return; S.tab = 'board'; S.day = Number(d); S.xd = null; },
+  sub(k) { S.tab = 'crossdocks'; S.sub = k; S.xd = null; S.sel = null; }, sel(id) { S.sel = id; },
+  openX(id) { S.tab = 'crossdocks'; S.xd = id; S.drawer = null; S.modal = null; window.scrollTo(0, 0); }, back() { S.xd = null; },
+  job(id) { S.drawer = id; }, close() { S.drawer = null; S.modal = null; }, closeScrim(el, e) { if (e.target === el) S.modal = null; },
+  assign(id, w) { assign(id, w); S.drawer = null; }, assignSel(id) { assign(id, $('#who').value); S.drawer = null; },
+  unassign(id, w) { const j = D.J[id]; j.workers = j.workers.filter(n => n !== w); if (!j.workers.length) j.status = 'open'; toast(`<b>${id}</b> is off ${esc(w)}'s list${j.workers.length ? '' : ' and back under Unassigned'}.`); },
+  pick(id) { openPick(id); S.drawer = null; if (!(S.look === 2 && S.tab === 'crossdocks' && !S.xd && S.sub === 'unscheduled')) S.modal = { type: 'pick' }; else S.sel = D.J[id].x; },
+  pickDay(d) { S.pick.day = Number(d); S.pick.opt = 0; }, pickOpt(i) { S.pick.opt = Number(i); }, pickOff(n) { S.pick.off = Math.max(0, Math.min(OPEN_DAYS.length - 5, S.pick.off + Number(n))); },
+  schedule() {
+    const j = D.J[S.pick.id], x = D.X[j.x], o = pickOpts(j, S.pick.day)[S.pick.opt];
+    moveDay(j, S.pick.day); j.start = o.t; j.door = o.door; j.tent = false;
+    x.log.unshift(['calendar', `${j.dir === 'in' ? 'Inbound' : 'Outbound'} scheduled for ${whenText(j)}`, 'Just now, by you']);
+    S.modal = null; S.pick = null; S.flash = S.tab === 'calendar' || S.tab === 'board' ? j.id : x.id;
+    toast(`<b>${j.id}</b> is scheduled for ${esc(whenText(j))}. It is on the Calendar and on that day's Work board, waiting for people. <button type="button" class="link" style="color:#9DB4FF" data-a="go:calendar">See the Calendar</button>`);
+  },
+  unschedule(id) { const j = D.J[id]; moveDay(j, null); j.start = null; j.door = null; D.X[j.x].log.unshift(['calendar', `${j.dir === 'in' ? 'Inbound' : 'Outbound'} taken off the calendar`, 'Just now, by you']); toast(`<b>${id}</b> is back under Unscheduled. Its work order and everything on it stay.`); },
+  inc(id) { if (S.look === 2 && S.tab === 'crossdocks') { S.sub = 'incoming'; S.sel = id; } else S.modal = { type: 'inc', id }; },
+  activate(id) {
+    const it = D.I.find(i => i.id === id), review = () => { S.modal = { type: 'review', id, keep: it.read.requests.map(() => true) }; };
+    if (it.kind === 'quote') return review();
+    S.modal = { type: 'reading', id }; setTimeout(() => { if (S.modal?.type === 'reading' && S.modal.id === id) { review(); render(); } }, 1900);
+  },
+  keep(n) { S.modal.keep[n] = !S.modal.keep[n]; },
+  confirmActive() {
+    const m = S.modal, it = D.I.find(i => i.id === m.id), r = it.read, id = it.newId, kept = r.requests.filter((_, n) => m.keep[n]);
+    D.X[id] = { id, cust: it.cust, active: true, src: it.kind === 'quote' ? 'quote' : 'email', freight: r.freight, asked: r.asked, askDay: r.askDay, askTime: r.askTime, po: r.po, quote: it.kind === 'quote' ? it.via : '', flags: r.flags.map(f => f.slice()), requests: kept,
+      storage: 'Free through the day after it arrives, then the quoted rate', log: [[it.kind === 'quote' ? 'file' : 'mail', it.kind === 'quote' ? `Made active from quote ${it.via}` : `Order email read: ${kept.length} request${kept.length === 1 ? '' : 's'} and ${r.fields.length} fields found`, 'Just now, confirmed by you'], [kindIc(it), it.subject, `${it.when}, ${it.via}`]] };
+    const mk = (sfx, dir, extra) => { D.J[`${id}-${sfx}`] = { id: `${id}-${sfx}`, x: id, dir, cust: it.cust, day: null, start: null, dur: 90, door: null, workers: [], status: 'open', units: r.freight, fixed: false, tent: false, ...extra }; };
+    mk('IN', 'in', {}); mk('OUT', 'out', { later: true });
+    D.I = D.I.filter(i => i.id !== it.id); S.modal = null; S.tab = 'crossdocks'; S.xd = null; S.sub = 'unscheduled'; S.sel = id; S.flash = id;
+    toast(`<b>${id}</b> is active. Its inbound and outbound work orders exist now, with no day, so steps and instructions can be added ahead of time. It waits under Unscheduled.`);
+  },
+  notX(id) { const it = D.I.find(i => i.id === id); D.I = D.I.filter(i => i.id !== id); S.modal = null; S.sel = null; toast(`${esc(it.cust)} is out of Incoming. It was never read, and it can be brought back from Removed.`); },
+  closeOut(id) { D.closed.push(id); toast(`<b>${id}</b> is closed out and goes to billing.`); },
+  say(text) { toast(esc(text)); }, tips() { S.modal = { type: 'tips' }; },
+  go(where) { S.modal = null; S.xd = null; S.drawer = null; if (['board', 'calendar'].includes(where)) { S.tab = where; if (where === 'board') S.day = 0; } else { S.tab = 'crossdocks'; S.sub = where; S.sel = null; } window.scrollTo(0, 0); },
+  reset() { D = seed(); Object.assign(S, { tab: 'board', sub: 'unscheduled', xd: null, sel: null, day: 0, drawer: null, modal: null, pick: null, extra: {} }); toast('Everything is back to Monday 12/14, 9:40 AM.'); },
+};
+function render() {
+  document.body.dataset.look = S.look;
+  $('#pbar').innerHTML = pbar(); $('#app').innerHTML = shell(view()); $('#over').innerHTML = overlays();
+  S.flash = null;
+  // a bar too short for its whole number shows the last five digits; the whole number is in its tooltip and on a click
+  document.querySelectorAll('.lane .job .id, .wcol .job .id, .tiles .job .id').forEach(el => { if (el.scrollWidth > el.clientWidth + 1) el.textContent = el.dataset.short; });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const [name, ...args] = el.dataset.a.split(':');
+  if (name === 'closeScrim') { if (e.target !== el) return; S.modal = null; return render(); }
+  if (el.tagName === 'TR' && e.target.closest('button')) return;      // a button inside a row is handled as itself
+  A[name]?.(...args); render();
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+  const [, id] = f.dataset.form.split(':'), t = f.elements.t.value.trim(); if (!t) return;
+  D.X[id].requests.push({ t, q: '', tag: 'Instruction for the floor', who: 'Warehouse', ic: 'flag', mine: true });
+  D.X[id].log.unshift(['flag', `Request added: ${t}`, 'Just now, by you']); render(); toast('Added. It is on both work orders now, before either has a day.');
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'find') return;
+  const q = e.target.value.trim().toLowerCase(), box = $('#findRes'); if (q.length < 2) { box.innerHTML = ''; return; }
+  const hits = Object.values(D.X).filter(x => [x.id, x.cust, x.po, x.quote, x.freight].join(' ').toLowerCase().includes(q)).slice(0, 7);
+  const inc = D.I.filter(i => [i.cust, i.subject, i.via].join(' ').toLowerCase().includes(q)).slice(0, 3);
+  box.innerHTML = hits.map(x => `<button type="button" data-a="openX:${x.id}"><b style="color:var(--brand)">${x.id}</b><span class="grow">${esc(x.cust)} · ${esc(x.freight)}</span>${chip(STAGES.find(s => s[0] === stage(x))[1])}</button>`).join('') + inc.map(i => `<button type="button" data-a="go:incoming"><b>${esc(i.cust)}</b><span class="grow">${esc(i.subject)}</span>${chip('Incoming', 'brand')}</button>`).join('') || '<button type="button" disabled>Nothing found</button>';
+});
+// ---- dragging: a job onto a worker, a calendar entry onto a day, a card onto a stage ----
+let drag = null;
+document.addEventListener('dragstart', e => { const el = e.target.closest?.('[data-drag]'); if (!el) return; drag = el.dataset.drag.split(':'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', el.dataset.drag); } catch { /* fine */ } });
+const dropOk = el => { if (!el || !drag) return false; const [kind] = el.dataset.drop.split(':'); return (drag[0] === 'job' && kind === 'worker') || (drag[0] === 'ev' && kind === 'day') || (kind === 'stage' && ((drag[0] === 'inc' && el.dataset.drop === 'stage:unscheduled') || (drag[0] === 'xd' && el.dataset.drop === 'stage:scheduled'))); };
+document.addEventListener('dragover', e => { const el = e.target.closest?.('[data-drop]'); document.querySelectorAll('.dropping').forEach(n => n !== el && n.classList.remove('dropping')); if (dropOk(el)) { e.preventDefault(); el.classList.add('dropping'); } });
+document.addEventListener('dragend', () => { drag = null; document.querySelectorAll('.dropping').forEach(n => n.classList.remove('dropping')); });
+document.addEventListener('drop', e => {
+  const el = e.target.closest?.('[data-drop]'); if (!dropOk(el)) return; e.preventDefault();
+  const [, to] = el.dataset.drop.split(':'), [kind, id] = drag; drag = null;
+  if (kind === 'job') assign(id, to);
+  if (kind === 'ev') { const j = D.J[id], d = Number(to); if (j.day !== d) { if (j.workers.length || j.status !== 'open') { toast(`<b>${id}</b> already has people working it today, so it stays.`); } else { moveDay(j, d); S.flash = id; D.X[j.x].log.unshift(['calendar', `${j.dir === 'in' ? 'Inbound' : 'Outbound'} moved to ${whenText(j)}`, 'Just now, by you']); toast(`<b>${id}</b> moved to ${esc(whenText(j))}.${full(d) >= 75 ? ' That day is getting full.' : ''}`); } } }
+  if (kind === 'inc') A.activate(id);
+  if (kind === 'xd') A.pick(nextJob(D.X[id]).id);
+  render();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (S.modal || S.drawer) && S.modal?.type !== 'reading') { S.modal = null; S.drawer = null; render(); } });
+render();
+</script>
+</body>
+</html>
